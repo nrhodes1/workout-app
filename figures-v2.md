@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **73 use the new illustrated figures** from the reference implementation in `SPECS/`. The **10 below still need one**: 7 keep their old-style figure in the meantime (`src/figures/legacy/`), and 3 have no figure at all.
+The app has 83 exercises. **74 use the new illustrated figures** from the reference implementation in `SPECS/`. The **9 below still need one**: 7 keep their old-style figure in the meantime (`src/figures/legacy/`), and 2 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -21,7 +21,7 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 |---|---|---|---|
 | Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 
-## C. Need a new engine ability (9)
+## C. Need a new engine ability (8)
 
 | Exercise | id | Shows today | What's missing |
 |---|---|---|---|
@@ -31,7 +31,6 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 | Prone Y Raise | `db-prone-y` | old | A face-down view that shows the Y shape |
 | Prone Straight-Arm Raise | `db-straight-arm-pulldown` | old | A face-down view |
 | Dumbbell Woodchop | `db-woodchop` | old | Torso rotation |
-| Bicycle Crunch | `bicycle-crunch` | nothing | Torso rotation, and legs foreshortened toward the viewer |
 | Side Plank | `side-plank` | nothing | A body rolled onto its side |
 | Dumbbell Wrist Curl | `db-wrist-curl` | nothing | A wrist joint; the hand can't move on its own |
 
