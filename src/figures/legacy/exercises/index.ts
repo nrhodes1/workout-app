@@ -13,7 +13,6 @@ import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbCossackSquat } from './dbCossackSquat';
 import { dbCrossBodyCurl } from './dbCrossBodyCurl';
 import { dbFloorFly } from './dbFloorFly';
-import { dbFrontSquat } from './dbFrontSquat';
 import { dbGoodMorning } from './dbGoodMorning';
 import { dbHighPull } from './dbHighPull';
 import { dbHipThrust } from './dbHipThrust';
@@ -63,7 +62,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbCossackSquat,
   dbCrossBodyCurl,
   dbFloorFly,
-  dbFrontSquat,
   dbGoodMorning,
   dbHighPull,
   dbHipThrust,
