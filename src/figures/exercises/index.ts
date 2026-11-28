@@ -12,6 +12,7 @@ import { dbFloorPress } from './dbFloorPress';
 import { dbFrontRaise } from './dbFrontRaise';
 import { dbFrontSquat } from './dbFrontSquat';
 import { dbGobletSquat } from './dbGobletSquat';
+import { dbGoodMorning } from './dbGoodMorning';
 import { dbHammerCurl } from './dbHammerCurl';
 import { dbKickback } from './dbKickback';
 import { dbLateralLunge } from './dbLateralLunge';
@@ -59,6 +60,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbFrontRaise,
   dbFrontSquat,
   dbGobletSquat,
+  dbGoodMorning,
   dbHammerCurl,
   dbKickback,
   dbLateralLunge,
