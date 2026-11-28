@@ -3,6 +3,7 @@ import { bodyweightSquat } from './bodyweightSquat';
 import { chinUp } from './chinUp';
 import { crunch } from './crunch';
 import { dbArnoldPress } from './dbArnoldPress';
+import { dbBenchPress } from './dbBenchPress';
 import { dbBentRow } from './dbBentRow';
 import { dbCalfRaise } from './dbCalfRaise';
 import { dbCloseFloorPress } from './dbCloseFloorPress';
@@ -66,6 +67,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   chinUp,
   crunch,
   dbArnoldPress,
+  dbBenchPress,
   dbBentRow,
   dbCalfRaise,
   dbCloseFloorPress,
