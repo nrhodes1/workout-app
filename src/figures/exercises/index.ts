@@ -47,6 +47,7 @@ import { pikePushup } from './pikePushup';
 import { pullUp } from './pullUp';
 import { pushUp } from './pushUp';
 import { pushupHoldLow } from './pushupHoldLow';
+import { singleLegCalfRaise } from './singleLegCalfRaise';
 import { singleLegGluteBridge } from './singleLegGluteBridge';
 import { widePullUp } from './widePullUp';
 import { widePushup } from './widePushup';
@@ -104,6 +105,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   pullUp,
   pushUp,
   pushupHoldLow,
+  singleLegCalfRaise,
   singleLegGluteBridge,
   widePullUp,
   widePushup,

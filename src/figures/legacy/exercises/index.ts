@@ -24,7 +24,6 @@ import { hollowHold } from './hollowHold';
 import { legRaise } from './legRaise';
 import { mountainClimber } from './mountainClimber';
 import { plank } from './plank';
-import { singleLegCalfRaise } from './singleLegCalfRaise';
 import { wallSit } from './wallSit';
 
 /**
@@ -58,7 +57,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   legRaise,
   mountainClimber,
   plank,
-  singleLegCalfRaise,
   wallSit,
 ];
 
