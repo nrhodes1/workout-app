@@ -45,6 +45,7 @@ import { hangingLegRaise } from './hangingLegRaise';
 import { hollowHold } from './hollowHold';
 import { jumpSquat } from './jumpSquat';
 import { legRaise } from './legRaise';
+import { mountainClimber } from './mountainClimber';
 import { neutralPullUp } from './neutralPullUp';
 import { pikePushup } from './pikePushup';
 import { plank } from './plank';
@@ -107,6 +108,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   hollowHold,
   jumpSquat,
   legRaise,
+  mountainClimber,
   neutralPullUp,
   pikePushup,
   plank,

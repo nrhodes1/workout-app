@@ -1,18 +1,17 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **56 use the new illustrated figures** from the reference implementation in `SPECS/`. The **27 below still need one**: 22 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **57 use the new illustrated figures** from the reference implementation in `SPECS/`. The **26 below still need one**: 21 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (1)
+## A. Can start from a figure that's already solved (0)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
-| Mountain Climber | `mountain-climber` | old | push-up, plus a posed far leg |
 
 ## B. Need a bench drawn first (11)
 
