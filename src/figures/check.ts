@@ -1,7 +1,7 @@
 /** The spec's automated checks for illustrated figures, sampling 21 frames. Pure; run by `npm run check:figures`. */
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { ANIMATIONS } from './exercises';
-import { CX, frontFrame, frontJoints, heldHands, tiltPoint } from './frontScene';
+import { CX, MAT, frontFrame, frontJoints, heldHands, tiltPoint } from './frontScene';
 import { flatten } from './nodes';
 import { FAR_OFFSET, WALL_TOP, barPoints, shoePoints, sideFrame } from './sideScene';
 import { GROUND_Y, SAFE, SEG, solve, solveRaw } from './skeleton';
@@ -50,6 +50,7 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
       }
     }
     if (anim.frame !== undefined) out.push(disc([anim.frame, 250], 0));
+    if (anim.mat) out.push(disc([MAT.x0, MAT.y0], 1), disc([MAT.x1, MAT.y1], 1));
     if (anim.headEnd?.bench !== undefined) out.push(disc([CX - 32, anim.headEnd.bench]), disc([CX + 32, anim.headEnd.bench]));
     for (const hand of heldHands(anim, j)) out.push(disc(hand, 13));
     if (anim.held === 'vert') {
@@ -121,7 +122,7 @@ function checkLengths(anim: ExerciseAnimation, e: number): string[] {
       );
     }
     // The front-view torso is foreshortened on purpose (`scale`), so it is held to that length.
-    pairs.push(['torso', j.hip, j.shoulder, SEG.torso * j.pose.scale]);
+    pairs.push(['torso', j.hip, j.shoulder, SEG.torso * Math.abs(j.pose.scale)]);
   } else {
     const solved = solve(anim, e);
     const P = solved.joints;

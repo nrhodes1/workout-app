@@ -10,6 +10,8 @@ import { SEG, lerp } from './skeleton';
 import type { FrontAnimation, FrontPose, Pt, Region } from './types';
 
 export const CX = 190;
+/** The exercise mat behind a figure seen from above. */
+export const MAT = { x0: CX - 78, x1: CX + 78, y0: -44, y1: 258 };
 export const ANKLE = 242;
 const HIP0 = ANKLE - (SEG.thigh + SEG.shin);
 
@@ -281,6 +283,9 @@ export function frontFrame(anim: FrontAnimation, e: number, uid: string): FigNod
   // Everything else may be tilted as one piece (side plank); the ground stays level.
   const fig: FigNode[] = [];
   const outer = out;
+  if (anim.mat) {
+    fig.push(el('path', { d: rrect(MAT.x0, MAT.y0, MAT.x1 - MAT.x0, MAT.y1 - MAT.y0, 8), fill: 'none', stroke: PROP, 'stroke-width': 2 }, undefined, 'mat'));
+  }
   if (anim.frame !== undefined) fig.push(line([anim.frame, -80], [anim.frame, 250], 5, PROP, 'frame'));
   const bench = anim.headEnd?.bench;
   if (bench !== undefined) {

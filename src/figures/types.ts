@@ -110,7 +110,7 @@ export interface SideAnimation extends Meta {
 /** Front and back views: a pelvis-rooted rig, feet planted by leg IK, arms mirrored. */
 export interface FrontPose {
   lean: number; // degrees from vertical, positive to screen right
-  scale: number; // torso length factor (bent-over views)
+  scale: number; // torso length factor (bent-over views); negative recedes the body upward (head-end view)
   shrug: number;
   pelvis: Pt; // offset from standing
   feet: Pt; // [left, right] x offsets from center
@@ -136,6 +136,7 @@ export interface FrontAnimation extends Meta {
   tilt?: { deg: number | [number, number]; at: Pt }; // the whole figure rotated about `at` (side plank)
   /** Lying, seen from the head end: legs hidden behind the body, the torso foreshortened (`scale`). */
   headEnd?: { floor: number; bench?: number };
+  mat?: boolean; // lying, seen from above: an exercise mat drawn behind the body
   /** Display options used by the Today muscle map. */
   still?: boolean;
   sdrop?: number;
