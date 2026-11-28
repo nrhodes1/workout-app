@@ -20,6 +20,7 @@ import { dbLateralRaise } from './dbLateralRaise';
 import { dbOverheadExtension } from './dbOverheadExtension';
 import { dbOverheadPress } from './dbOverheadPress';
 import { dbPullover } from './dbPullover';
+import { dbPushPress } from './dbPushPress';
 import { dbRdl } from './dbRdl';
 import { dbReverseFly } from './dbReverseFly';
 import { dbReverseLunge } from './dbReverseLunge';
@@ -69,6 +70,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbOverheadExtension,
   dbOverheadPress,
   dbPullover,
+  dbPushPress,
   dbRdl,
   dbReverseFly,
   dbReverseLunge,

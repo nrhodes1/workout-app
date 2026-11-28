@@ -16,7 +16,6 @@ import { dbHipThrust } from './dbHipThrust';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbOneArmRow } from './dbOneArmRow';
 import { dbProneY } from './dbProneY';
-import { dbPushPress } from './dbPushPress';
 import { dbRenegadeRow } from './dbRenegadeRow';
 import { dbSeatedCurl } from './dbSeatedCurl';
 import { dbSeatedPress } from './dbSeatedPress';
@@ -58,7 +57,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbLeaningLateralRaise,
   dbOneArmRow,
   dbProneY,
-  dbPushPress,
   dbRenegadeRow,
   dbSeatedCurl,
   dbSeatedPress,
