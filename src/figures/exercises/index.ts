@@ -1,4 +1,5 @@
 import type { ExerciseAnimation } from '../types';
+import { benchDip } from './benchDip';
 import { bodyweightSquat } from './bodyweightSquat';
 import { chinUp } from './chinUp';
 import { crunch } from './crunch';
@@ -71,6 +72,7 @@ import { widePushup } from './widePushup';
  * are not here yet still use their old figure (../legacy) and are listed in figures-v2.md.
  */
 export const ANIMATIONS: ExerciseAnimation[] = [
+  benchDip,
   bodyweightSquat,
   chinUp,
   crunch,
