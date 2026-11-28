@@ -425,7 +425,7 @@ function SetBar({
         aria-label={`Edit set ${i + 1}: ${main}${timed ? '' : ' reps'}${weight ? ` at ${weight} lb` : ''}`}
       >
         <span className="r">{main}</span>
-        {weight !== null && <span className="w">{weight}</span>}
+        {weight !== null && <span className="w">{weight} lbs</span>}
       </button>,
     );
   }
