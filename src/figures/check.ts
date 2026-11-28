@@ -1,7 +1,7 @@
 /** The spec's automated checks for illustrated figures, sampling 21 frames. Pure; run by `npm run check:figures`. */
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { ANIMATIONS } from './exercises';
-import { CX, frontFrame, frontJoints, heldHands } from './frontScene';
+import { CX, frontFrame, frontJoints, heldHands, tiltPoint } from './frontScene';
 import { flatten } from './nodes';
 import { FAR_OFFSET, WALL_TOP, barPoints, shoePoints, sideFrame } from './sideScene';
 import { GROUND_Y, SAFE, SEG, solve, solveRaw } from './skeleton';
@@ -38,14 +38,19 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
     const j = frontJoints(anim, e);
     const out = [
       disc(j.hip, 22), disc(j.shoulder, 6), disc(j.head, 12), disc(j.shoulderL, 8), disc(j.shoulderR, 8),
-      disc(j.kneeL, 6), disc(j.kneeR, 6), disc(j.elbowL, 5), disc(j.elbowR, 5), disc(j.handL, 5.4), disc(j.handR, 5.4),
+      disc(j.elbowL, 5), disc(j.elbowR, 5), disc(j.handL, 5.4), disc(j.handR, 5.4),
     ];
-    // Shoes: the rounded rectangles under the ankles.
-    for (const [a, x] of [[j.ankleL, -10], [j.ankleR, -5]] as const) {
-      const top = a[1] - 1;
-      const bottom = top + 9 + j.pose.lift;
-      out.push(disc([a[0] + x, top]), disc([a[0] + x + 15, bottom]));
+    if (!anim.headEnd) {
+      out.push(disc(j.kneeL, 6), disc(j.kneeR, 6));
+      // Shoes: the rounded rectangles under the ankles.
+      for (const [a, x] of [[j.ankleL, -10], [j.ankleR, -5]] as const) {
+        const top = a[1] - 1;
+        const bottom = top + 9 + j.pose.lift;
+        out.push(disc([a[0] + x, top]), disc([a[0] + x + 15, bottom]), disc([a[0] + x, bottom]), disc([a[0] + x + 15, top]));
+      }
     }
+    if (anim.frame !== undefined) out.push(disc([anim.frame, 250], 0));
+    if (anim.headEnd?.bench !== undefined) out.push(disc([CX - 32, anim.headEnd.bench]), disc([CX + 32, anim.headEnd.bench]));
     for (const hand of heldHands(anim, j)) out.push(disc(hand, 13));
     if (anim.held === 'vert') {
       const c: Pt = [(j.handL[0] + j.handR[0]) / 2, (j.handL[1] + j.handR[1]) / 2];
@@ -55,7 +60,7 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
       const y = anim.barY ?? 0;
       out.push(disc([CX - anim.grip - 34, y], 2.5), disc([CX + anim.grip + 34, y], 2.5));
     }
-    return out;
+    return anim.tilt ? out.map((d) => disc(tiltPoint(anim, e, d.at), d.r)) : out;
   }
 
   const s = solve(anim, e);
@@ -140,7 +145,7 @@ function checkContacts(anim: ExerciseAnimation, e: number): string[] {
   const errors: string[] = [];
   if (anim.front) {
     const j = frontJoints(anim, e);
-    if (anim.hang === undefined) {
+    if (anim.hang === undefined && !anim.headEnd) {
       if (!near(j.ankleL, j.feet[0]) || !near(j.ankleR, j.feet[1])) errors.push('a planted foot left its spot (leg out of reach)');
     }
     if (j.grips && (!near(j.handL, j.grips[0]) || !near(j.handR, j.grips[1]))) errors.push('a hand left the bar');
@@ -186,6 +191,10 @@ function checkSwings(anim: SideAnimation | FrontAnimation): string[] {
     for (let i = 1; i < poses.length; i++) {
       const [a, b] = [poses[i - 1], poses[i]];
       swings.push(['lean', b.lean - a.lean], ['upper arm', b.arm[0] - a.arm[0]], ['forearm', b.arm[1] - a.arm[1]]);
+      if (a.armL || b.armL) {
+        const [la, lb] = [a.armL ?? a.arm, b.armL ?? b.arm];
+        swings.push(['left upper arm', lb[0] - la[0]], ['left forearm', lb[1] - la[1]]);
+      }
     }
   } else {
     const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];

@@ -116,6 +116,8 @@ export interface FrontPose {
   feet: Pt; // [left, right] x offsets from center
   arm: Pt; // [upperArm, forearm] from straight down, positive = outward
   lift?: number; // heel raise
+  armL?: Pt; // the left arm on its own; by default it mirrors `arm`
+  hands?: Pt; // both hands meet here (one dumbbell in both hands), arms solved to it
 }
 
 export interface FrontAnimation extends Meta {
@@ -129,6 +131,11 @@ export interface FrontAnimation extends Meta {
   grip?: number; // hands fixed on a pull-up bar at CX ± grip
   barY?: number;
   hang?: number; // ankles hang at pelvis + hang
+  gripL?: Pt; // the left hand holds a fixed point (a doorframe), arm solved to it
+  frame?: number; // x of a doorframe post, drawn as neutral equipment
+  tilt?: { deg: number | [number, number]; at: Pt }; // the whole figure rotated about `at` (side plank)
+  /** Lying, seen from the head end: legs hidden behind the body, the torso foreshortened (`scale`). */
+  headEnd?: { floor: number; bench?: number };
   /** Display options used by the Today muscle map. */
   still?: boolean;
   sdrop?: number;
