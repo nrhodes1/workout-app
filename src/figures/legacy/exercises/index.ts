@@ -26,7 +26,6 @@ import { hangingLegRaise } from './hangingLegRaise';
 import { hollowHold } from './hollowHold';
 import { legRaise } from './legRaise';
 import { mountainClimber } from './mountainClimber';
-import { neutralPullUp } from './neutralPullUp';
 import { plank } from './plank';
 import { singleLegCalfRaise } from './singleLegCalfRaise';
 import { singleLegGluteBridge } from './singleLegGluteBridge';
@@ -65,7 +64,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   hollowHold,
   legRaise,
   mountainClimber,
-  neutralPullUp,
   plank,
   singleLegCalfRaise,
   singleLegGluteBridge,
