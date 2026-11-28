@@ -23,6 +23,7 @@ import { dbShrug } from './dbShrug';
 import { dbSkullcrusher } from './dbSkullcrusher';
 import { dbSqueezePress } from './dbSqueezePress';
 import { dbSumoSquat } from './dbSumoSquat';
+import { dbWalkingLunge } from './dbWalkingLunge';
 import { diamondPushup } from './diamondPushup';
 import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
@@ -62,6 +63,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbSkullcrusher,
   dbSqueezePress,
   dbSumoSquat,
+  dbWalkingLunge,
   diamondPushup,
   gluteBridge,
   hangingKneeRaise,

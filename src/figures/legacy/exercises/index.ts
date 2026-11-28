@@ -30,7 +30,6 @@ import { dbStepUp } from './dbStepUp';
 import { dbStiffLegDeadlift } from './dbStiffLegDeadlift';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbSumoDeadlift } from './dbSumoDeadlift';
-import { dbWalkingLunge } from './dbWalkingLunge';
 import { dbWoodchop } from './dbWoodchop';
 import { dbZottmanCurl } from './dbZottmanCurl';
 import { deadBug } from './deadBug';
@@ -82,7 +81,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbStiffLegDeadlift,
   dbStraightArmPulldown,
   dbSumoDeadlift,
-  dbWalkingLunge,
   dbWoodchop,
   dbZottmanCurl,
   deadBug,
