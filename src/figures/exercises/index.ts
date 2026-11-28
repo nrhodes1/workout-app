@@ -52,6 +52,7 @@ import { dbSplitSquat } from './dbSplitSquat';
 import { dbSqueezePress } from './dbSqueezePress';
 import { dbStepUp } from './dbStepUp';
 import { dbStiffLegDeadlift } from './dbStiffLegDeadlift';
+import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbSumoDeadlift } from './dbSumoDeadlift';
 import { dbSumoSquat } from './dbSumoSquat';
 import { dbWalkingLunge } from './dbWalkingLunge';
@@ -139,6 +140,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbSqueezePress,
   dbStepUp,
   dbStiffLegDeadlift,
+  dbStraightArmPulldown,
   dbSumoDeadlift,
   dbSumoSquat,
   dbWalkingLunge,
