@@ -37,7 +37,6 @@ import { dbWalkingLunge } from './dbWalkingLunge';
 import { dbWoodchop } from './dbWoodchop';
 import { dbZottmanCurl } from './dbZottmanCurl';
 import { deadBug } from './deadBug';
-import { diamondPushup } from './diamondPushup';
 import { hangingLegRaise } from './hangingLegRaise';
 import { hollowHold } from './hollowHold';
 import { jumpSquat } from './jumpSquat';
@@ -95,7 +94,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbWoodchop,
   dbZottmanCurl,
   deadBug,
-  diamondPushup,
   hangingLegRaise,
   hollowHold,
   jumpSquat,

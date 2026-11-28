@@ -1,18 +1,17 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **27 use the new illustrated figures** from the reference implementation in `SPECS/`. The **56 below still need one**: 51 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **28 use the new illustrated figures** from the reference implementation in `SPECS/`. The **55 below still need one**: 50 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (30)
+## A. Can start from a figure that's already solved (29)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
-| Diamond Push-Up | `diamond-pushup` | old | push-up |
 | Low Push-Up Hold | `pushup-hold-low` | old | push-up, held at the bottom |
 | Pike Push-Up | `pike-pushup` | old | push-up, hips high, arms solved by IK |
 | Close-Grip Floor Press | `db-close-floor-press` | old | floor press |
