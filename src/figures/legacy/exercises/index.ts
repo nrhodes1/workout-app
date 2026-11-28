@@ -23,7 +23,6 @@ import { dbSeatedCurl } from './dbSeatedCurl';
 import { dbSeatedPress } from './dbSeatedPress';
 import { dbSingleLegRdl } from './dbSingleLegRdl';
 import { dbStepUp } from './dbStepUp';
-import { dbStiffLegDeadlift } from './dbStiffLegDeadlift';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbSumoDeadlift } from './dbSumoDeadlift';
 import { dbWoodchop } from './dbWoodchop';
@@ -69,7 +68,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbSeatedPress,
   dbSingleLegRdl,
   dbStepUp,
-  dbStiffLegDeadlift,
   dbStraightArmPulldown,
   dbSumoDeadlift,
   dbWoodchop,
