@@ -39,6 +39,7 @@ import { dbSingleLegRdl } from './dbSingleLegRdl';
 import { dbSkullcrusher } from './dbSkullcrusher';
 import { dbSplitSquat } from './dbSplitSquat';
 import { dbSqueezePress } from './dbSqueezePress';
+import { dbStepUp } from './dbStepUp';
 import { dbStiffLegDeadlift } from './dbStiffLegDeadlift';
 import { dbSumoDeadlift } from './dbSumoDeadlift';
 import { dbSumoSquat } from './dbSumoSquat';
@@ -108,6 +109,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbSkullcrusher,
   dbSplitSquat,
   dbSqueezePress,
+  dbStepUp,
   dbStiffLegDeadlift,
   dbSumoDeadlift,
   dbSumoSquat,

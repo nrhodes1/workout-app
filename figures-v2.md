@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **63 use the new illustrated figures** from the reference implementation in `SPECS/`. The **20 below still need one**: 15 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **64 use the new illustrated figures** from the reference implementation in `SPECS/`. The **19 below still need one**: 14 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -13,7 +13,7 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
 
-## B. Need a bench drawn first (5)
+## B. Need a bench drawn first (4)
 
 The spec leaves the bench "reserved, not authored" because it assumes a dumbbells-and-bar home setup. The app does support a bench, so these need the bench added to the engine once, then the poses.
 
@@ -21,7 +21,6 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 |---|---|---|---|
 | Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 | Bench Dip | `bench-dip` | old | new pose, hands fixed on the bench |
-| Dumbbell Step-Up | `db-step-up` | old | new pose |
 | Bulgarian Split Squat | `db-bulgarian-split-squat` | old | reverse lunge |
 | Bench Hip Thrust | `db-bench-hip-thrust` | old | glute bridge |
 

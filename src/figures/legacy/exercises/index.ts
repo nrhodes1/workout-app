@@ -9,7 +9,6 @@ import { dbFloorFly } from './dbFloorFly';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbProneY } from './dbProneY';
 import { dbRenegadeRow } from './dbRenegadeRow';
-import { dbStepUp } from './dbStepUp';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbWoodchop } from './dbWoodchop';
 import { deadBug } from './deadBug';
@@ -30,7 +29,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbLeaningLateralRaise,
   dbProneY,
   dbRenegadeRow,
-  dbStepUp,
   dbStraightArmPulldown,
   dbWoodchop,
   deadBug,
