@@ -72,7 +72,7 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
   }
   if (s.farArm) {
     const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
-    out.push(disc(drawn(s.farArm.elbow), 4), disc(drawn(s.farArm.hand), 4.7));
+    out.push(disc(drawn(s.farArm.elbow), 4), disc(drawn(s.farArm.hand), anim.farHeld && anim.held?.type === 'plate' ? anim.held.r : 4.7));
   }
   if (anim.bench) {
     const b = anim.bench;

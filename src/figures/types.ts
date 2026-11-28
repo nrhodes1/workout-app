@@ -40,7 +40,7 @@ export type Region =
   | 'forearms';
 
 /** Regions the side view can draw; the others only exist from the front or back. */
-export type SideRegion = Exclude<Region, 'adductors' | 'traps' | 'obliques'>;
+export type SideRegion = Exclude<Region, 'adductors' | 'traps'>;
 
 export type Held =
   | { type: 'plate'; r: number; off: Pt } // barbell plate r 20 off [7, 4]; dumbbell end-on r 13 off [5, 3]
@@ -92,6 +92,7 @@ export interface SideAnimation extends Meta {
   far?: { start: LegAngles; end: LegAngles; via?: LegAngles; foot?: [number, number] }; // independent far leg (lunge)
   farArm?: { start: ArmAngles; end: ArmAngles; via?: ArmAngles }; // independent far arm (braced on a bench, bird dog)
   bench?: Bench;
+  farHeld?: boolean; // the far hand holds a weight too (renegade row)
   face?: number; // facing angle override, for lying exercises (-90 = face up)
   start: Angles;
   end: Angles;

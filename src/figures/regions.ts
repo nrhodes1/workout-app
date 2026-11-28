@@ -35,6 +35,8 @@ export const REGIONS: Record<
   lats: { seg: 'torso', profile: [[0.3, 12, -1], [0.5, 12, -3.5], [0.75, 12, -3], [0.9, 12, -0.5]], caps: [2, 2], layer: 'body' },
   chest: { seg: 'torso', profile: [[0.5, -1, 12], [0.72, -2.5, 12], [0.92, -0.5, 12]], caps: [2, 2], layer: 'body' },
   abs: { seg: 'torso', profile: [[0.06, -1, 12], [0.28, -2.5, 12], [0.5, -1, 12]], caps: [2, 2], layer: 'body' },
+  // The side of the waist: a band straddling the torso axis, between the abs and the lower back.
+  obliques: { seg: 'torso', profile: [[0.08, 3.5, 3], [0.3, 5.5, 5], [0.55, 3.5, 3]], caps: [2, 2], layer: 'body' },
   biceps: { seg: 'upperArm', profile: [[0.12, -1, 12], [0.45, -2.2, 12], [0.85, -1, 12]], caps: [2, 2], layer: 'arm' },
   triceps: { seg: 'upperArm', profile: [[0.12, 12, -1], [0.45, 12, -2.2], [0.85, 12, -1]], caps: [2, 2], layer: 'arm' },
   forearms: { seg: 'forearm', profile: [[0.08, 12, 12], [0.9, 12, 12]], caps: [2, 1], layer: 'arm' },

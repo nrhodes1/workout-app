@@ -187,7 +187,8 @@ export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[
     );
   }
 
-  out.push(el('g', { transform: `translate(${FAR_OFFSET[0]},${FAR_OFFSET[1]})` }, silhouette(s.far, PROP, 3.2, FAR), 'far-limbs'));
+  const farWeight = anim.farHeld && s.solved.farArm && held?.type === 'plate' ? weightFace(s.solved.farArm.hand, held.r, held.r * 0.4) : [];
+  out.push(el('g', { transform: `translate(${FAR_OFFSET[0]},${FAR_OFFSET[1]})` }, [...silhouette(s.far, PROP, 3.2, FAR), ...farWeight], 'far-limbs'));
   out.push(...silhouette(s.body, BODY, 5, SURFACE, 'body'));
 
   const bodyClip = `fb${uid}`;
