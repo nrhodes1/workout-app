@@ -1,12 +1,12 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **36 use the new illustrated figures** from the reference implementation in `SPECS/`. The **47 below still need one**: 42 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **37 use the new illustrated figures** from the reference implementation in `SPECS/`. The **46 below still need one**: 41 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (21)
+## A. Can start from a figure that's already solved (20)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
@@ -15,7 +15,6 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Floor Hip Thrust | `db-hip-thrust` | old | glute bridge, plus a dumbbell on the hips |
 | Single-Leg Glute Bridge | `single-leg-glute-bridge` | old | glute bridge, plus a posed far leg |
 | Single-Leg Calf Raise | `single-leg-calf-raise` | old | unused side-view calf raise, plus a posed far leg |
-| Tempo Bodyweight Squat | `bodyweight-squat` | old | goblet squat, no weight |
 | Jump Squat | `jump-squat` | old | goblet squat, moving ankle anchor for the jump |
 | Cossack Squat | `db-cossack-squat` | old | lateral lunge (front view) |
 | Stiff-Leg Deadlift | `db-stiff-leg-deadlift` | old | Romanian deadlift, straighter knees |

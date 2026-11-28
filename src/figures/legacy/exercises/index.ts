@@ -1,7 +1,6 @@
 import type { AnyAnimation } from '../types';
 import { benchDip } from './benchDip';
 import { birdDog } from './birdDog';
-import { bodyweightSquat } from './bodyweightSquat';
 import { dbBenchFly } from './dbBenchFly';
 import { dbBenchHipThrust } from './dbBenchHipThrust';
 import { dbBenchPress } from './dbBenchPress';
@@ -50,7 +49,6 @@ import { wallSit } from './wallSit';
 export const ANIMATIONS: AnyAnimation[] = [
   benchDip,
   birdDog,
-  bodyweightSquat,
   dbBenchFly,
   dbBenchHipThrust,
   dbBenchPress,
