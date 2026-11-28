@@ -43,6 +43,7 @@ import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
 import { hangingLegRaise } from './hangingLegRaise';
 import { jumpSquat } from './jumpSquat';
+import { legRaise } from './legRaise';
 import { neutralPullUp } from './neutralPullUp';
 import { pikePushup } from './pikePushup';
 import { pullUp } from './pullUp';
@@ -102,6 +103,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   hangingKneeRaise,
   hangingLegRaise,
   jumpSquat,
+  legRaise,
   neutralPullUp,
   pikePushup,
   pullUp,
