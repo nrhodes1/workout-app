@@ -3,7 +3,6 @@ import { dbBenchFly } from './dbBenchFly';
 import { dbFloorFly } from './dbFloorFly';
 import { dbProneY } from './dbProneY';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
-import { dbWoodchop } from './dbWoodchop';
 
 /**
  * Old-style figures for the exercises that don't have an illustrated figure yet. Delete each entry once
@@ -14,7 +13,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbFloorFly,
   dbProneY,
   dbStraightArmPulldown,
-  dbWoodchop,
 ];
 
 const BY_ID: Record<string, AnyAnimation> = Object.fromEntries(ANIMATIONS.map((a) => [a.id, a]));
