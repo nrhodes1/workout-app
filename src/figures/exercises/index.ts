@@ -41,6 +41,7 @@ import { dbZottmanCurl } from './dbZottmanCurl';
 import { diamondPushup } from './diamondPushup';
 import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
+import { hangingLegRaise } from './hangingLegRaise';
 import { jumpSquat } from './jumpSquat';
 import { neutralPullUp } from './neutralPullUp';
 import { pikePushup } from './pikePushup';
@@ -99,6 +100,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   diamondPushup,
   gluteBridge,
   hangingKneeRaise,
+  hangingLegRaise,
   jumpSquat,
   neutralPullUp,
   pikePushup,

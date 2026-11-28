@@ -19,7 +19,6 @@ import { dbStepUp } from './dbStepUp';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbWoodchop } from './dbWoodchop';
 import { deadBug } from './deadBug';
-import { hangingLegRaise } from './hangingLegRaise';
 import { hollowHold } from './hollowHold';
 import { legRaise } from './legRaise';
 import { mountainClimber } from './mountainClimber';
@@ -52,7 +51,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbStraightArmPulldown,
   dbWoodchop,
   deadBug,
-  hangingLegRaise,
   hollowHold,
   legRaise,
   mountainClimber,

@@ -1,18 +1,17 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **52 use the new illustrated figures** from the reference implementation in `SPECS/`. The **31 below still need one**: 26 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **53 use the new illustrated figures** from the reference implementation in `SPECS/`. The **30 below still need one**: 25 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (5)
+## A. Can start from a figure that's already solved (4)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
-| Hanging Leg Raise | `hanging-leg-raise` | old | hanging knee raise, straight legs |
 | Lying Leg Raise | `leg-raise` | old | crunch (lying rig), legs move |
 | Plank | `plank` | old | push-up, forearms on the floor |
 | Hollow Hold | `hollow-hold` | old | crunch (lying rig) |
