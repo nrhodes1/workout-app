@@ -13,6 +13,7 @@ import { dbBenchSkullcrusher } from './dbBenchSkullcrusher';
 import { dbBentRow } from './dbBentRow';
 import { dbBulgarianSplitSquat } from './dbBulgarianSplitSquat';
 import { dbCalfRaise } from './dbCalfRaise';
+import { dbChestRowProne } from './dbChestRowProne';
 import { dbCloseFloorPress } from './dbCloseFloorPress';
 import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbCossackSquat } from './dbCossackSquat';
@@ -90,6 +91,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbBentRow,
   dbBulgarianSplitSquat,
   dbCalfRaise,
+  dbChestRowProne,
   dbCloseFloorPress,
   dbConcentrationCurl,
   dbCossackSquat,
