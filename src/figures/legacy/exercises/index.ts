@@ -3,7 +3,6 @@ import { benchDip } from './benchDip';
 import { birdDog } from './birdDog';
 import { dbBenchFly } from './dbBenchFly';
 import { dbBenchHipThrust } from './dbBenchHipThrust';
-import { dbBulgarianSplitSquat } from './dbBulgarianSplitSquat';
 import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbFloorFly } from './dbFloorFly';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
@@ -23,7 +22,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   birdDog,
   dbBenchFly,
   dbBenchHipThrust,
-  dbBulgarianSplitSquat,
   dbConcentrationCurl,
   dbFloorFly,
   dbLeaningLateralRaise,
