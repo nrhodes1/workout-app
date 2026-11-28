@@ -20,6 +20,7 @@ import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbCossackSquat } from './dbCossackSquat';
 import { dbCrossBodyCurl } from './dbCrossBodyCurl';
 import { dbCurl } from './dbCurl';
+import { dbFloorFly } from './dbFloorFly';
 import { dbFloorPress } from './dbFloorPress';
 import { dbFrontRaise } from './dbFrontRaise';
 import { dbFrontSquat } from './dbFrontSquat';
@@ -105,6 +106,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbCossackSquat,
   dbCrossBodyCurl,
   dbCurl,
+  dbFloorFly,
   dbFloorPress,
   dbFrontRaise,
   dbFrontSquat,
