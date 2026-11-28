@@ -93,6 +93,8 @@ export interface SideAnimation extends Meta {
   farArm?: { start: ArmAngles; end: ArmAngles; via?: ArmAngles }; // independent far arm (braced on a bench, bird dog)
   bench?: Bench;
   farHeld?: boolean; // the far hand holds a weight too (renegade row)
+  wrist?: number | [number, number]; // hand bend at the wrist, degrees from the forearm line; a pair is start and end
+  wall?: number; // x of a wall surface behind the figure (wall sit)
   face?: number; // facing angle override, for lying exercises (-90 = face up)
   start: Angles;
   end: Angles;

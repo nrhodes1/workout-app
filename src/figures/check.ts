@@ -3,7 +3,7 @@ import { EXERCISE_BY_ID } from '../data/exercises';
 import { ANIMATIONS } from './exercises';
 import { CX, frontFrame, frontJoints, heldHands } from './frontScene';
 import { flatten } from './nodes';
-import { FAR_OFFSET, barPoints, shoePoints, sideFrame } from './sideScene';
+import { FAR_OFFSET, WALL_TOP, barPoints, shoePoints, sideFrame } from './sideScene';
 import { GROUND_Y, SAFE, SEG, solve, solveRaw } from './skeleton';
 import { ease } from './timeline';
 import type { Angles, ExerciseAnimation, FrontAnimation, Pt, SideAnimation } from './types';
@@ -62,7 +62,7 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
   const P = s.joints;
   const out = [
     disc(P.hip, 9), disc(P.knee, 6), disc(P.ankle, 4), disc(P.shoulder, 7), disc(P.head, 10.4),
-    disc(P.elbow, 4), disc(P.hand, anim.hand === 'flat' ? 3.4 : 4.7),
+    disc(P.elbow, 4), disc(s.fist, anim.hand === 'flat' ? 3.4 : 4.7),
     ...shoeOutline(P.ankle, s.foot).map((p) => disc(p)),
   ];
   if (s.far) {
@@ -74,13 +74,14 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
     const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
     out.push(disc(drawn(s.farArm.elbow), 4), disc(drawn(s.farArm.hand), anim.farHeld && anim.held?.type === 'plate' ? anim.held.r : 4.7));
   }
+  if (anim.wall !== undefined) out.push(disc([anim.wall, WALL_TOP], 2), disc([anim.wall, GROUND_Y]));
   if (anim.bench) {
     const b = anim.bench;
     out.push(disc([b.x0 - 1.5, b.top - 1.5]), disc([b.x1 + 1.5, b.top - 1.5]), disc([b.x0 + 12, GROUND_Y]), disc([b.x1 - 12, GROUND_Y]));
   }
   if (anim.held?.type === 'plate') {
     const { r, off } = anim.held;
-    out.push(disc(P.hand, r), disc([P.hand[0] - off[0], P.hand[1] - off[1]], r));
+    out.push(disc(s.fist, r), disc([s.fist[0] - off[0], s.fist[1] - off[1]], r));
   }
   if (anim.held?.type === 'vert') {
     const x = P.hand[0] + 2;
