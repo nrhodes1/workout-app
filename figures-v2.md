@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **74 use the new illustrated figures** from the reference implementation in `SPECS/`. The **9 below still need one**: 7 keep their old-style figure in the meantime (`src/figures/legacy/`), and 2 have no figure at all.
+The app has 83 exercises. **75 use the new illustrated figures** from the reference implementation in `SPECS/`. The **8 below still need one**: 6 keep their old-style figure in the meantime (`src/figures/legacy/`), and 2 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -21,13 +21,12 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 |---|---|---|---|
 | Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 
-## C. Need a new engine ability (8)
+## C. Need a new engine ability (7)
 
 | Exercise | id | Shows today | What's missing |
 |---|---|---|---|
 | Dumbbell Floor Fly | `db-floor-fly` | old | A lying view from the head end |
 | Leaning Lateral Raise | `db-leaning-lateral-raise` | old | Arms posed separately in the front view (today they mirror), plus a doorframe |
-| Wall Sit | `wall-sit` | old | A wall prop |
 | Prone Y Raise | `db-prone-y` | old | A face-down view that shows the Y shape |
 | Prone Straight-Arm Raise | `db-straight-arm-pulldown` | old | A face-down view |
 | Dumbbell Woodchop | `db-woodchop` | old | Torso rotation |

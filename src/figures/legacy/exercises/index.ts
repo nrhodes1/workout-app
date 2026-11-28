@@ -5,7 +5,6 @@ import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbProneY } from './dbProneY';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbWoodchop } from './dbWoodchop';
-import { wallSit } from './wallSit';
 
 /**
  * Old-style figures for the exercises that don't have an illustrated figure yet. Delete each entry once
@@ -18,7 +17,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbProneY,
   dbStraightArmPulldown,
   dbWoodchop,
-  wallSit,
 ];
 
 const BY_ID: Record<string, AnyAnimation> = Object.fromEntries(ANIMATIONS.map((a) => [a.id, a]));
