@@ -13,7 +13,6 @@ import { dbCrossBodyCurl } from './dbCrossBodyCurl';
 import { dbFloorFly } from './dbFloorFly';
 import { dbHipThrust } from './dbHipThrust';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
-import { dbOneArmRow } from './dbOneArmRow';
 import { dbProneY } from './dbProneY';
 import { dbRenegadeRow } from './dbRenegadeRow';
 import { dbSeatedCurl } from './dbSeatedCurl';
@@ -53,7 +52,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbFloorFly,
   dbHipThrust,
   dbLeaningLateralRaise,
-  dbOneArmRow,
   dbProneY,
   dbRenegadeRow,
   dbSeatedCurl,

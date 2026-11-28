@@ -18,6 +18,7 @@ import { dbHighPull } from './dbHighPull';
 import { dbKickback } from './dbKickback';
 import { dbLateralLunge } from './dbLateralLunge';
 import { dbLateralRaise } from './dbLateralRaise';
+import { dbOneArmRow } from './dbOneArmRow';
 import { dbOverheadExtension } from './dbOverheadExtension';
 import { dbOverheadPress } from './dbOverheadPress';
 import { dbPullover } from './dbPullover';
@@ -69,6 +70,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbKickback,
   dbLateralLunge,
   dbLateralRaise,
+  dbOneArmRow,
   dbOverheadExtension,
   dbOverheadPress,
   dbPullover,
