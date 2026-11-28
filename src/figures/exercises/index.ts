@@ -23,6 +23,7 @@ import { dbSumoSquat } from './dbSumoSquat';
 import { diamondPushup } from './diamondPushup';
 import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
+import { pikePushup } from './pikePushup';
 import { pullUp } from './pullUp';
 import { pushUp } from './pushUp';
 import { pushupHoldLow } from './pushupHoldLow';
@@ -58,6 +59,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   diamondPushup,
   gluteBridge,
   hangingKneeRaise,
+  pikePushup,
   pullUp,
   pushUp,
   pushupHoldLow,
