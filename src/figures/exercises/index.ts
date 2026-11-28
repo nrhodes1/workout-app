@@ -47,6 +47,7 @@ import { jumpSquat } from './jumpSquat';
 import { legRaise } from './legRaise';
 import { neutralPullUp } from './neutralPullUp';
 import { pikePushup } from './pikePushup';
+import { plank } from './plank';
 import { pullUp } from './pullUp';
 import { pushUp } from './pushUp';
 import { pushupHoldLow } from './pushupHoldLow';
@@ -108,6 +109,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   legRaise,
   neutralPullUp,
   pikePushup,
+  plank,
   pullUp,
   pushUp,
   pushupHoldLow,
