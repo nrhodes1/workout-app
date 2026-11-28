@@ -45,7 +45,6 @@ import { mountainClimber } from './mountainClimber';
 import { neutralPullUp } from './neutralPullUp';
 import { pikePushup } from './pikePushup';
 import { plank } from './plank';
-import { pushupHoldLow } from './pushupHoldLow';
 import { singleLegCalfRaise } from './singleLegCalfRaise';
 import { singleLegGluteBridge } from './singleLegGluteBridge';
 import { wallSit } from './wallSit';
@@ -102,7 +101,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   neutralPullUp,
   pikePushup,
   plank,
-  pushupHoldLow,
   singleLegCalfRaise,
   singleLegGluteBridge,
   wallSit,

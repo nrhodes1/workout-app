@@ -25,6 +25,7 @@ import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
 import { pullUp } from './pullUp';
 import { pushUp } from './pushUp';
+import { pushupHoldLow } from './pushupHoldLow';
 import { widePullUp } from './widePullUp';
 import { widePushup } from './widePushup';
 
@@ -59,6 +60,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   hangingKneeRaise,
   pullUp,
   pushUp,
+  pushupHoldLow,
   widePullUp,
   widePushup,
 ];
