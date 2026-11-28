@@ -4,6 +4,7 @@ import { crunch } from './crunch';
 import { dbArnoldPress } from './dbArnoldPress';
 import { dbBentRow } from './dbBentRow';
 import { dbCalfRaise } from './dbCalfRaise';
+import { dbCloseFloorPress } from './dbCloseFloorPress';
 import { dbCurl } from './dbCurl';
 import { dbFloorPress } from './dbFloorPress';
 import { dbFrontRaise } from './dbFrontRaise';
@@ -40,6 +41,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbArnoldPress,
   dbBentRow,
   dbCalfRaise,
+  dbCloseFloorPress,
   dbCurl,
   dbFloorPress,
   dbFrontRaise,
