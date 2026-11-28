@@ -25,7 +25,6 @@ import { legRaise } from './legRaise';
 import { mountainClimber } from './mountainClimber';
 import { plank } from './plank';
 import { singleLegCalfRaise } from './singleLegCalfRaise';
-import { singleLegGluteBridge } from './singleLegGluteBridge';
 import { wallSit } from './wallSit';
 
 /**
@@ -60,7 +59,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   mountainClimber,
   plank,
   singleLegCalfRaise,
-  singleLegGluteBridge,
   wallSit,
 ];
 
