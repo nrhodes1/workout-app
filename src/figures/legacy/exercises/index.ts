@@ -2,7 +2,6 @@ import type { AnyAnimation } from '../types';
 import { benchDip } from './benchDip';
 import { birdDog } from './birdDog';
 import { dbBenchFly } from './dbBenchFly';
-import { dbBenchHipThrust } from './dbBenchHipThrust';
 import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbFloorFly } from './dbFloorFly';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
@@ -21,7 +20,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   benchDip,
   birdDog,
   dbBenchFly,
-  dbBenchHipThrust,
   dbConcentrationCurl,
   dbFloorFly,
   dbLeaningLateralRaise,
