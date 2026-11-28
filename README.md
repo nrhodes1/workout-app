@@ -18,7 +18,7 @@ Layout: `src/lib` holds the pure logic (planner, builder, progression, session e
 
 ## Exercise figures
 
-`src/figures/` holds the illustrated exercise figures, ported from the reference implementation in `SPECS/`: pure scene builders (`sideScene.ts`, `frontScene.ts`, and `bodyMap.ts` for the Today muscle map) on top of `skeleton.ts`, `regions.ts` and `timeline.ts`, with the React layer in `ExerciseFigure.tsx`. One data file per exercise lives in `src/figures/exercises/`. 26 of the 83 exercises are illustrated so far; `figures-v2.md` lists the other 57. Until they are drawn, 52 of them use the old figures in `src/figures/legacy/` and 5 have none.
+`src/figures/` holds the illustrated exercise figures, ported from the reference implementation in `SPECS/`: pure scene builders (`sideScene.ts`, `frontScene.ts`, and `bodyMap.ts` for the Today muscle map) on top of `skeleton.ts`, `regions.ts` and `timeline.ts`, with the React layer in `ExerciseFigure.tsx`. One data file per exercise lives in `src/figures/exercises/`. All 83 exercises are illustrated; `figures-v2.md` has review notes and the engine additions beyond the spec.
 
 ```
 npm run check:figures   # automated geometry/metadata checks + deadlift golden test

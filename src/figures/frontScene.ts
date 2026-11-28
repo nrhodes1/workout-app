@@ -10,21 +10,42 @@ import { SEG, lerp } from './skeleton';
 import type { FrontAnimation, FrontPose, Pt, Region } from './types';
 
 export const CX = 190;
+/** The exercise mat behind a figure seen from above. */
+export const MAT = { x0: CX - 78, x1: CX + 78, y0: -44, y1: 258 };
 export const ANKLE = 242;
 const HIP0 = ANKLE - (SEG.thigh + SEG.shin);
 
-export function lerpPose(anim: Pick<FrontAnimation, 'start' | 'end'>, e: number): Required<FrontPose> {
-  const { start: a, end: b } = anim;
-  const pt = (p: Pt, q: Pt): Pt => [lerp(p[0], q[0], e), lerp(p[1], q[1], e)];
+/** Pose at eased progress e, through the optional via pose at the midpoint. */
+export function lerpPose(anim: Pick<FrontAnimation, 'start' | 'end' | 'via'>, e: number): Required<FrontPose> {
+  const [a, b, t] = anim.via ? (e < 0.5 ? [anim.start, anim.via, e * 2] : [anim.via, anim.end, e * 2 - 1]) : [anim.start, anim.end, e];
+  const pt = (p: Pt, q: Pt): Pt => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
   return {
-    lean: lerp(a.lean, b.lean, e),
-    scale: lerp(a.scale, b.scale, e),
-    shrug: lerp(a.shrug, b.shrug, e),
+    lean: lerp(a.lean, b.lean, t),
+    scale: lerp(a.scale, b.scale, t),
+    shrug: lerp(a.shrug, b.shrug, t),
     pelvis: pt(a.pelvis, b.pelvis),
     feet: pt(a.feet, b.feet),
     arm: pt(a.arm, b.arm),
-    lift: lerp(a.lift ?? 0, b.lift ?? 0, e),
+    lift: lerp(a.lift ?? 0, b.lift ?? 0, t),
+    armL: pt(a.armL ?? a.arm, b.armL ?? b.arm),
+    hands: a.hands && b.hands ? pt(a.hands, b.hands) : (undefined as unknown as Pt),
   };
+}
+
+/** Rotation of the whole figure about the tilt pivot, in degrees, at eased progress e. */
+export function tiltAt(anim: FrontAnimation, e: number): number {
+  const d = anim.tilt?.deg ?? 0;
+  return Array.isArray(d) ? lerp(d[0], d[1], e) : d;
+}
+
+/** A point of the untilted figure, where it lands once the figure is tilted. */
+export function tiltPoint(anim: FrontAnimation, e: number, p: Pt): Pt {
+  if (!anim.tilt) return p;
+  const a = tiltAt(anim, e) * R;
+  const [cx, cy] = anim.tilt.at;
+  const dx = p[0] - cx;
+  const dy = p[1] - cy;
+  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
 /** A limb whose front vector is just the perpendicular, for the symmetric front-view profiles. */
@@ -50,7 +71,7 @@ const outward = (deg: number, right: boolean): Pt => [(right ? 1 : -1) * Math.si
 
 export function frontJoints(anim: FrontAnimation, e: number) {
   const pose = lerpPose(anim, e);
-  const { lean, scale, shrug, pelvis, feet, arm, lift } = pose;
+  const { lean, scale, shrug, pelvis, feet, arm, lift, armL, hands } = pose;
   const u: Pt = [Math.sin(lean * R), -Math.cos(lean * R)]; // up the spine
   const v: Pt = [Math.cos(lean * R), Math.sin(lean * R)]; // across it
   const hip: Pt = [CX + pelvis[0], HIP0 + pelvis[1]];
@@ -72,8 +93,13 @@ export function frontJoints(anim: FrontAnimation, e: number) {
 
   let elbowR = add(shoulderR, outward(arm[0], true), SEG.upperArm);
   let handR = add(elbowR, outward(arm[1], true), SEG.forearm);
-  let elbowL = add(shoulderL, outward(arm[0], false), SEG.upperArm);
-  let handL = add(elbowL, outward(arm[1], false), SEG.forearm);
+  let elbowL = add(shoulderL, outward(armL[0], false), SEG.upperArm);
+  let handL = add(elbowL, outward(armL[1], false), SEG.forearm);
+  if (hands) {
+    [elbowL, handL] = outwardIK(shoulderL, hands, false, SEG.upperArm, SEG.forearm);
+    [elbowR, handR] = outwardIK(shoulderR, hands, true, SEG.upperArm, SEG.forearm);
+  }
+  if (anim.gripL) [elbowL, handL] = outwardIK(shoulderL, anim.gripL, false, SEG.upperArm, SEG.forearm);
   let grips: [Pt, Pt] | null = null;
   if (anim.grip !== undefined) {
     const barY = anim.barY ?? 0;
@@ -109,16 +135,16 @@ export function frontShapes(anim: FrontAnimation, e: number) {
   const sym = FRONT_PROFILES;
 
   const foot = (a: Pt, right: boolean) => rrect(a[0] + (right ? -5 : -10), a[1] - 1, 15, 9 + lift, 4);
+  // Seen from the head end the legs are hidden behind the body.
+  const legs = anim.headEnd
+    ? []
+    : [symLimb(hipL, kneeL, sym.thigh, [6, 4]), symLimb(kneeL, ankleL, sym.shin, [4, 3]), symLimb(hipR, kneeR, sym.thigh, [6, 4]), symLimb(kneeR, ankleR, sym.shin, [4, 3])];
   const body = [
-    symLimb(hipL, kneeL, sym.thigh, [6, 4]),
-    symLimb(kneeL, ankleL, sym.shin, [4, 3]),
-    symLimb(hipR, kneeR, sym.thigh, [6, 4]),
-    symLimb(kneeR, ankleR, sym.shin, [4, 3]),
+    ...legs,
     symLimb(hip, shoulder, sym.torso, [11, 5]),
     cap(add(shoulder, u, 4), head, 7, 6.2),
     ell(head, 10.4, 12),
-    foot(ankleL, false),
-    foot(ankleR, true),
+    ...(anim.headEnd ? [] : [foot(ankleL, false), foot(ankleR, true)]),
   ];
 
   const arms = [
@@ -254,42 +280,62 @@ export function frontFrame(anim: FrontAnimation, e: number, uid: string): FigNod
   if (view.ground) {
     out.push(groundLine(view), groundShadow(CX + (s.joints.hip[0] - CX) * 0.5, 46));
   }
+  // Everything else may be tilted as one piece (side plank); the ground stays level.
+  const fig: FigNode[] = [];
+  const outer = out;
+  if (anim.mat) {
+    fig.push(el('path', { d: rrect(MAT.x0, MAT.y0, MAT.x1 - MAT.x0, MAT.y1 - MAT.y0, 8), fill: 'none', stroke: PROP, 'stroke-width': 2 }, undefined, 'mat'));
+  }
+  if (anim.frame !== undefined) fig.push(line([anim.frame, -80], [anim.frame, 250], 5, PROP, 'frame'));
+  const bench = anim.headEnd?.bench;
+  if (bench !== undefined) {
+    const floor = anim.headEnd!.floor;
+    fig.push(
+      line([CX - 20, bench + 6], [CX - 20, floor], 4, PROP, 'bench'),
+      line([CX + 20, bench + 6], [CX + 20, floor], 4, PROP, 'bench'),
+      el('path', { d: rrect(CX - 32, bench, 64, 9, 3.5), fill: SURFACE, stroke: PROP, 'stroke-width': 3, 'stroke-linejoin': 'round' }, undefined, 'bench'),
+    );
+  }
   if (anim.grip !== undefined) {
     const x0 = CX - anim.grip - 34;
     const x1 = CX + anim.grip + 34;
     const y = anim.barY ?? 0;
-    out.push(line([x0, y], [x1, y], 5, PROP, 'bar'), line([x0, y], [x0, -80], 4, PROP, 'post'), line([x1, y], [x1, -80], 4, PROP, 'post'));
+    fig.push(line([x0, y], [x1, y], 5, PROP, 'bar'), line([x0, y], [x0, -80], 4, PROP, 'post'), line([x1, y], [x1, -80], 4, PROP, 'post'));
   }
 
-  out.push(...silhouette(s.body, BODY, 5, SURFACE, 'body'));
+  fig.push(...silhouette(s.body, BODY, 5, SURFACE, 'body'));
   const bodyClip = `fb${uid}`;
   const capClip = `fc${uid}`;
   const armClip = `fa${uid}`;
-  out.push(el('defs', {}, [clip(bodyClip, s.body), clip(capClip, s.capClip), clip(armClip, s.armClip)]));
+  fig.push(el('defs', {}, [clip(bodyClip, s.body), clip(capClip, s.capClip), clip(armClip, s.armClip)]));
   const pulse = anim.still ? 1 : pulseAt(e);
-  out.push(overlay(bodyClip, s.muscles.body, pulse));
+  fig.push(overlay(bodyClip, s.muscles.body, pulse));
 
   if (anim.back) {
-    out.push(el('path', { d: s.hairBack, fill: BODY }));
+    fig.push(el('path', { d: s.hairBack, fill: BODY }));
   } else {
-    out.push(el('path', { d: s.hairFront, fill: BODY }));
-    out.push(...s.eyes.map((p) => dot(p, 1.2, { fill: BODY })));
-    out.push(line(s.mouth[0], s.mouth[1], 1.2, BODY));
+    fig.push(el('path', { d: s.hairFront, fill: BODY }));
+    fig.push(...s.eyes.map((p) => dot(p, 1.2, { fill: BODY })));
+    fig.push(line(s.mouth[0], s.mouth[1], 1.2, BODY));
   }
 
   if (anim.held === 'vert') {
     const { handL, handR } = s.joints;
     const c: Pt = [(handL[0] + handR[0]) / 2, (handL[1] + handR[1]) / 2];
-    out.push(...weightBlock(c[0] - 10, c[1] - 10));
-    out.push(line([c[0], c[1] + 1], [c[0], c[1] + 12], 5, BODY, 'vert'));
-    out.push(...weightBlock(c[0] - 10, c[1] + 11));
+    fig.push(...weightBlock(c[0] - 10, c[1] - 10));
+    fig.push(line([c[0], c[1] + 1], [c[0], c[1] + 12], 5, BODY, 'vert'));
+    fig.push(...weightBlock(c[0] - 10, c[1] + 11));
   }
 
-  out.push(...silhouette(s.arms, BODY, 3.6, SURFACE, 'arm'));
-  out.push(overlay(armClip, s.muscles.arm, pulse));
-  out.push(...silhouette(s.hands, BODY, anim.detailHands ? 3 : 3.6, SURFACE, 'fist'));
-  out.push(overlay(capClip, s.muscles.cap, pulse));
-  for (const hand of heldHands(anim, s.joints)) out.push(...weightFace(hand, 13, 5.2));
+  fig.push(...silhouette(s.arms, BODY, 3.6, SURFACE, 'arm'));
+  fig.push(overlay(armClip, s.muscles.arm, pulse));
+  fig.push(...silhouette(s.hands, BODY, anim.detailHands ? 3 : 3.6, SURFACE, 'fist'));
+  fig.push(overlay(capClip, s.muscles.cap, pulse));
+  for (const hand of heldHands(anim, s.joints)) fig.push(...weightFace(hand, 13, 5.2));
+
+  const deg = tiltAt(anim, e);
+  if (anim.tilt) outer.push(el('g', { transform: `rotate(${deg.toFixed(2)} ${anim.tilt.at[0]} ${anim.tilt.at[1]})` }, fig, 'tilt'));
+  else outer.push(...fig);
 
   return [el('g', { transform: `translate(${view.tx},${view.ty}) scale(${view.s})` }, out)];
 }

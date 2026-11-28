@@ -3,17 +3,13 @@ import { EXERCISES, EXERCISE_BY_ID } from '../../data/exercises';
 import { checkAnimation } from '../check';
 import { ExerciseFigure } from '../ExerciseFigure';
 import { ANIMATIONS, getAnimation } from '../exercises';
-import { checkAnimation as checkOld } from '../legacy/check';
-import { getAnimation as getOld } from '../legacy/exercises';
 import { getFigure, type FigureModel } from '../model';
 
 type Theme = 'auto' | 'light' | 'dark';
-type Set_ = 'new' | 'old';
 
 /** Dev-only review surface for figures at phone width. Route: /dev/figures */
 export default function FigureGallery() {
   const [theme, setTheme] = useState<Theme>('auto');
-  const [which, setWhich] = useState<Set_>('new');
   const [frames, setFrames] = useState(false);
   const [debug, setDebug] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -26,12 +22,10 @@ export default function FigureGallery() {
     return () => root.removeAttribute('data-theme');
   }, [theme]);
 
-  const shown = EXERCISES.map((e) => getFigure(e.id)).filter((m): m is FigureModel => !!m && m.illustrated === (which === 'new'));
+  const shown = EXERCISES.map((e) => getFigure(e.id)).filter((m): m is FigureModel => !!m);
   const errorsFor = (id: string) => {
-    const next = getAnimation(id);
-    if (next) return checkAnimation(next, ids);
-    const old = getOld(id);
-    return old ? checkOld(old, ids) : [];
+    const anim = getAnimation(id);
+    return anim ? checkAnimation(anim, ids) : [];
   };
 
   const toggle = (label: string, on: boolean, set: (v: boolean) => void) => (
@@ -51,14 +45,6 @@ export default function FigureGallery() {
       </header>
 
       <div style={{ display: 'grid', gap: 10 }}>
-        <div className="seg" role="group" aria-label="Figure set">
-          <button aria-pressed={which === 'new'} onClick={() => setWhich('new')}>
-            Illustrated
-          </button>
-          <button aria-pressed={which === 'old'} onClick={() => setWhich('old')}>
-            Old style
-          </button>
-        </div>
         <div className="seg" role="group" aria-label="Theme">
           {(['auto', 'light', 'dark'] as Theme[]).map((t) => (
             <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>

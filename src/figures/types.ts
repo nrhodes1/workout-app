@@ -40,13 +40,25 @@ export type Region =
   | 'forearms';
 
 /** Regions the side view can draw; the others only exist from the front or back. */
-export type SideRegion = Exclude<Region, 'adductors' | 'traps' | 'obliques'>;
+export type SideRegion = Exclude<Region, 'adductors' | 'traps'>;
 
 export type Held =
   | { type: 'plate'; r: number; off: Pt } // barbell plate r 20 off [7, 4]; dumbbell end-on r 13 off [5, 3]
   | { type: 'vert' }; // dumbbell held vertically (goblet squat)
 
 export type Prop = 'pullUpBar';
+
+/** A flat bench, side on, in figure space: the pad spans x0..x1 with its top at `top`; the legs reach the ground. */
+export interface Bench {
+  x0: number;
+  x1: number;
+  top: number;
+}
+
+export interface ArmAngles {
+  upperArm: number;
+  forearm: number;
+}
 
 /** Fit transform: one constant offset and scale per exercise. */
 export interface View {
@@ -78,6 +90,11 @@ export interface SideAnimation extends Meta {
   pin: Pin;
   foot?: number | [number, number]; // shoe rotation about the ankle; a pair is start and end
   far?: { start: LegAngles; end: LegAngles; via?: LegAngles; foot?: [number, number] }; // independent far leg (lunge)
+  farArm?: { start: ArmAngles; end: ArmAngles; via?: ArmAngles }; // independent far arm (braced on a bench, bird dog)
+  bench?: Bench;
+  farHeld?: boolean; // the far hand holds a weight too (renegade row)
+  wrist?: number | [number, number]; // hand bend at the wrist, degrees from the forearm line; a pair is start and end
+  wall?: number; // x of a wall surface behind the figure (wall sit)
   face?: number; // facing angle override, for lying exercises (-90 = face up)
   start: Angles;
   end: Angles;
@@ -93,12 +110,14 @@ export interface SideAnimation extends Meta {
 /** Front and back views: a pelvis-rooted rig, feet planted by leg IK, arms mirrored. */
 export interface FrontPose {
   lean: number; // degrees from vertical, positive to screen right
-  scale: number; // torso length factor (bent-over views)
+  scale: number; // torso length factor (bent-over views); negative recedes the body upward (head-end view)
   shrug: number;
   pelvis: Pt; // offset from standing
   feet: Pt; // [left, right] x offsets from center
   arm: Pt; // [upperArm, forearm] from straight down, positive = outward
   lift?: number; // heel raise
+  armL?: Pt; // the left arm on its own; by default it mirrors `arm`
+  hands?: Pt; // both hands meet here (one dumbbell in both hands), arms solved to it
 }
 
 export interface FrontAnimation extends Meta {
@@ -106,11 +125,18 @@ export interface FrontAnimation extends Meta {
   back?: boolean;
   start: FrontPose;
   end: FrontPose;
+  via?: FrontPose; // midpoint pose, for swings over 180° or a path that isn't a straight line
   held?: 'both' | 'R' | 'L' | 'vert';
   head?: Pt; // head position relative to the shoulder midpoint
   grip?: number; // hands fixed on a pull-up bar at CX ± grip
   barY?: number;
   hang?: number; // ankles hang at pelvis + hang
+  gripL?: Pt; // the left hand holds a fixed point (a doorframe), arm solved to it
+  frame?: number; // x of a doorframe post, drawn as neutral equipment
+  tilt?: { deg: number | [number, number]; at: Pt }; // the whole figure rotated about `at` (side plank)
+  /** Lying, seen from the head end: legs hidden behind the body, the torso foreshortened (`scale`). */
+  headEnd?: { floor: number; bench?: number };
+  mat?: boolean; // lying, seen from above: an exercise mat drawn behind the body
   /** Display options used by the Today muscle map. */
   still?: boolean;
   sdrop?: number;

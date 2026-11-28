@@ -1,10 +1,10 @@
 /** The illustrated side view (`shapes` and `frame` in SPECS/figures-reference.html). Pure. */
-import { R, add, cap, circ, f, limb, rotPts } from './geometry';
+import { R, add, cap, circ, f, limb, rotPts, rrect } from './geometry';
 import { el, type FigNode } from './nodes';
 import { ACCENT, BODY, FAR, PROP, SURFACE, clip, dot, groundLine, groundShadow, line, overlay, pulseAt, silhouette, weightBlock, weightFace, type Muscle } from './paint';
 import { PROFILES, REGIONS, type SegmentName } from './regions';
-import { solve } from './skeleton';
-import type { Pt, SideAnimation, SideRegion } from './types';
+import { GROUND_Y, solve } from './skeleton';
+import type { Bench, Pt, SideAnimation, SideRegion } from './types';
 
 const SHOE: Pt[] = [[-7, -4], [-12, 1], [-13.5, 3], [-13, 5.5], [-12.5, 6], [15, 6], [19, 6], [18.5, 3], [18, 0], [13, -1], [5, -3], [0, -4.5], [-7, -4]];
 const SOLE: Pt[] = [[-13, 4], [18.6, 4], [18.2, 6.4], [-12.8, 6.4]];
@@ -37,7 +37,10 @@ export function sideShapes(anim: SideAnimation, e: number) {
   const fTorso = riseFront(a.torso);
   const fUpper = hangFront(a.upperArm);
   const fFore = hangFront(a.forearm);
-  const alongFore: Pt = [Math.cos(a.forearm * R), Math.sin(a.forearm * R)];
+  // The fist follows the wrist bend; the forearm itself still ends at the hand joint.
+  const F = solved.fist;
+  const alongFore: Pt = [Math.cos(solved.fistDeg * R), Math.sin(solved.fistDeg * R)];
+  const fFist = hangFront(solved.fistDeg);
 
   // Glute: behind the hip, away from the thigh and torso fronts.
   let gd: Pt = [-fThigh[0] - fTorso[0], -fThigh[1] - fTorso[1]];
@@ -66,13 +69,13 @@ export function sideShapes(anim: SideAnimation, e: number) {
     limb(P.elbow, P.hand, fFore, PROFILES.forearm, [3, 2]),
   ];
   const hand = flat
-    ? cap(add(P.hand, [1, 0], -5), add(P.hand, [1, 0], 6), 3.4, 3.4)
-    : cap(add(P.hand, alongFore, -5), add(P.hand, alongFore, 2.5), 3.8, 4.7);
+    ? cap(add(F, [1, 0], -5), add(F, [1, 0], 6), 3.4, 3.4)
+    : cap(add(F, alongFore, -5), add(F, alongFore, 2.5), 3.8, 4.7);
   const fingers = flat
     ? []
     : [-3.6, -0.3, 3.0].map((o) => {
-        const c = add(P.hand, alongFore, o);
-        return cap(add(c, fFore, 4.4), add(c, fFore, 0.6), 1.6, 1.6);
+        const c = add(F, alongFore, o);
+        return cap(add(c, fFist, 4.4), add(c, fFist, 0.6), 1.6, 1.6);
       });
 
   const hr = 10.6;
@@ -116,13 +119,25 @@ export function sideShapes(anim: SideAnimation, e: number) {
       ]
     : [body[0], body[1], body[7]];
 
+  // The far arm likewise, as a plain fist (it is behind the body, so no finger bars).
+  const fa = solved.farArm;
+  const farArm = fa
+    ? [
+        limb(P.shoulder, fa.elbow, hangFront(fa.upperArm), PROFILES.upperArm, [4, 3]),
+        limb(fa.elbow, fa.hand, hangFront(fa.forearm), PROFILES.forearm, [3, 2]),
+        flat
+          ? cap(add(fa.hand, [1, 0], -5), add(fa.hand, [1, 0], 6), 3.4, 3.4)
+          : cap(add(fa.hand, [Math.cos(fa.forearm * R), Math.sin(fa.forearm * R)], -5), add(fa.hand, [Math.cos(fa.forearm * R), Math.sin(fa.forearm * R)], 2.5), 3.8, 4.7),
+      ]
+    : [arm[1], arm[2], hand];
+
   return {
     solved,
     body,
     arm,
     hand,
     fingers,
-    far: [...farLeg, arm[1], arm[2], hand],
+    far: [...farLeg, ...farArm],
     hair,
     eye,
     sole: soleD(P.ankle, foot),
@@ -134,6 +149,7 @@ export function sideShapes(anim: SideAnimation, e: number) {
 export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[] {
   const s = sideShapes(anim, e);
   const P = s.solved.joints;
+  const F = s.solved.fist;
   const view = anim.view;
   const out: FigNode[] = [];
 
@@ -144,6 +160,12 @@ export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[
     out.push(groundShadow(cx, rx));
   }
 
+  // Wall: a plain vertical surface behind the figure.
+  if (anim.wall !== undefined) out.push(line([anim.wall, WALL_TOP], [anim.wall, GROUND_Y], 4, PROP, 'wall'));
+
+  // Bench: neutral equipment behind the body, a padded top on two legs.
+  if (anim.bench) out.push(...benchNodes(anim.bench));
+
   // Pull-up bar: a 3/4-view rod with a far post rising off the canvas.
   const bar = anim.props?.includes('pullUpBar') ? barPoints(anim.pin.at) : null;
   if (bar) {
@@ -153,12 +175,12 @@ export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[
   const held = anim.held;
   if (held?.type === 'plate') {
     const o = held.off;
-    out.push(line(add(P.hand, o, 1.2), add(P.hand, o, -2.6), 3.5, PROP, 'far-plate'));
+    out.push(line(add(F, o, 1.2), add(F, o, -2.6), 3.5, PROP, 'far-plate'));
     out.push(
       el(
         'path',
         {
-          d: cap([P.hand[0] - o[0], P.hand[1] - o[1]], P.hand, held.r, held.r),
+          d: cap([F[0] - o[0], F[1] - o[1]], F, held.r, held.r),
           fill: ACCENT,
           'fill-opacity': 0.1,
           stroke: ACCENT,
@@ -172,7 +194,8 @@ export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[
     );
   }
 
-  out.push(el('g', { transform: `translate(${FAR_OFFSET[0]},${FAR_OFFSET[1]})` }, silhouette(s.far, PROP, 3.2, FAR), 'far-limbs'));
+  const farWeight = anim.farHeld && s.solved.farArm && held?.type === 'plate' ? weightFace(s.solved.farArm.hand, held.r, held.r * 0.4).map((n) => ({ ...n, part: 'far-plate' })) : [];
+  out.push(el('g', { transform: `translate(${FAR_OFFSET[0]},${FAR_OFFSET[1]})` }, [...silhouette(s.far, PROP, 3.2, FAR), ...farWeight], 'far-limbs'));
   out.push(...silhouette(s.body, BODY, 5, SURFACE, 'body'));
 
   const bodyClip = `fb${uid}`;
@@ -197,10 +220,22 @@ export function sideFrame(anim: SideAnimation, e: number, uid: string): FigNode[
   );
 
   // A real weight is gripped from behind, so it covers the hand.
-  if (held?.type === 'plate') out.push(...weightFace(P.hand, held.r, held.r * 0.4));
+  if (held?.type === 'plate') out.push(...weightFace(F, held.r, held.r * 0.4));
   if (bar) out.push(line(anim.pin.at, bar.near, 4.5, PROP, 'near-rod'));
 
   return [el('g', { transform: `translate(${view.tx},${view.ty}) scale(${view.s})` }, out)];
+}
+
+export const BENCH_PAD = 9;
+export const WALL_TOP = 40;
+
+function benchNodes(b: Bench): FigNode[] {
+  const w = b.x1 - b.x0;
+  return [
+    line([b.x0 + 12, b.top + BENCH_PAD], [b.x0 + 12, GROUND_Y], 4, PROP, 'bench'),
+    line([b.x1 - 12, b.top + BENCH_PAD], [b.x1 - 12, GROUND_Y], 4, PROP, 'bench'),
+    el('path', { d: rrect(b.x0, b.top, w, BENCH_PAD, 3.5), fill: SURFACE, stroke: PROP, 'stroke-width': 3, 'stroke-linejoin': 'round' }, undefined, 'bench'),
+  ];
 }
 
 export function barPoints(at: Pt): { far: Pt; near: Pt } {

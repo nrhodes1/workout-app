@@ -1,9 +1,9 @@
 /** The spec's automated checks for illustrated figures, sampling 21 frames. Pure; run by `npm run check:figures`. */
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { ANIMATIONS } from './exercises';
-import { CX, frontFrame, frontJoints, heldHands } from './frontScene';
+import { CX, MAT, frontFrame, frontJoints, heldHands, tiltPoint } from './frontScene';
 import { flatten } from './nodes';
-import { FAR_OFFSET, barPoints, shoePoints, sideFrame } from './sideScene';
+import { FAR_OFFSET, WALL_TOP, barPoints, shoePoints, sideFrame } from './sideScene';
 import { GROUND_Y, SAFE, SEG, solve, solveRaw } from './skeleton';
 import { ease } from './timeline';
 import type { Angles, ExerciseAnimation, FrontAnimation, Pt, SideAnimation } from './types';
@@ -38,14 +38,20 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
     const j = frontJoints(anim, e);
     const out = [
       disc(j.hip, 22), disc(j.shoulder, 6), disc(j.head, 12), disc(j.shoulderL, 8), disc(j.shoulderR, 8),
-      disc(j.kneeL, 6), disc(j.kneeR, 6), disc(j.elbowL, 5), disc(j.elbowR, 5), disc(j.handL, 5.4), disc(j.handR, 5.4),
+      disc(j.elbowL, 5), disc(j.elbowR, 5), disc(j.handL, 5.4), disc(j.handR, 5.4),
     ];
-    // Shoes: the rounded rectangles under the ankles.
-    for (const [a, x] of [[j.ankleL, -10], [j.ankleR, -5]] as const) {
-      const top = a[1] - 1;
-      const bottom = top + 9 + j.pose.lift;
-      out.push(disc([a[0] + x, top]), disc([a[0] + x + 15, bottom]));
+    if (!anim.headEnd) {
+      out.push(disc(j.kneeL, 6), disc(j.kneeR, 6));
+      // Shoes: the rounded rectangles under the ankles.
+      for (const [a, x] of [[j.ankleL, -10], [j.ankleR, -5]] as const) {
+        const top = a[1] - 1;
+        const bottom = top + 9 + j.pose.lift;
+        out.push(disc([a[0] + x, top]), disc([a[0] + x + 15, bottom]), disc([a[0] + x, bottom]), disc([a[0] + x + 15, top]));
+      }
     }
+    if (anim.frame !== undefined) out.push(disc([anim.frame, 250], 0));
+    if (anim.mat) out.push(disc([MAT.x0, MAT.y0], 1), disc([MAT.x1, MAT.y1], 1));
+    if (anim.headEnd?.bench !== undefined) out.push(disc([CX - 32, anim.headEnd.bench]), disc([CX + 32, anim.headEnd.bench]));
     for (const hand of heldHands(anim, j)) out.push(disc(hand, 13));
     if (anim.held === 'vert') {
       const c: Pt = [(j.handL[0] + j.handR[0]) / 2, (j.handL[1] + j.handR[1]) / 2];
@@ -55,14 +61,14 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
       const y = anim.barY ?? 0;
       out.push(disc([CX - anim.grip - 34, y], 2.5), disc([CX + anim.grip + 34, y], 2.5));
     }
-    return out;
+    return anim.tilt ? out.map((d) => disc(tiltPoint(anim, e, d.at), d.r)) : out;
   }
 
   const s = solve(anim, e);
   const P = s.joints;
   const out = [
     disc(P.hip, 9), disc(P.knee, 6), disc(P.ankle, 4), disc(P.shoulder, 7), disc(P.head, 10.4),
-    disc(P.elbow, 4), disc(P.hand, anim.hand === 'flat' ? 3.4 : 4.7),
+    disc(P.elbow, 4), disc(s.fist, anim.hand === 'flat' ? 3.4 : 4.7),
     ...shoeOutline(P.ankle, s.foot).map((p) => disc(p)),
   ];
   if (s.far) {
@@ -70,9 +76,18 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
     const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
     out.push(disc(drawn(s.far.knee), 6), disc(drawn(s.far.ankle), 4), ...shoeOutline(s.far.ankle, s.far.foot).map((p) => disc(drawn(p))));
   }
+  if (s.farArm) {
+    const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
+    out.push(disc(drawn(s.farArm.elbow), 4), disc(drawn(s.farArm.hand), anim.farHeld && anim.held?.type === 'plate' ? anim.held.r : 4.7));
+  }
+  if (anim.wall !== undefined) out.push(disc([anim.wall, WALL_TOP], 2), disc([anim.wall, GROUND_Y]));
+  if (anim.bench) {
+    const b = anim.bench;
+    out.push(disc([b.x0 - 1.5, b.top - 1.5]), disc([b.x1 + 1.5, b.top - 1.5]), disc([b.x0 + 12, GROUND_Y]), disc([b.x1 - 12, GROUND_Y]));
+  }
   if (anim.held?.type === 'plate') {
     const { r, off } = anim.held;
-    out.push(disc(P.hand, r), disc([P.hand[0] - off[0], P.hand[1] - off[1]], r));
+    out.push(disc(s.fist, r), disc([s.fist[0] - off[0], s.fist[1] - off[1]], r));
   }
   if (anim.held?.type === 'vert') {
     const x = P.hand[0] + 2;
@@ -107,9 +122,13 @@ function checkLengths(anim: ExerciseAnimation, e: number): string[] {
       );
     }
     // The front-view torso is foreshortened on purpose (`scale`), so it is held to that length.
-    pairs.push(['torso', j.hip, j.shoulder, SEG.torso * j.pose.scale]);
+    pairs.push(['torso', j.hip, j.shoulder, SEG.torso * Math.abs(j.pose.scale)]);
   } else {
-    const P = solve(anim, e).joints;
+    const solved = solve(anim, e);
+    const P = solved.joints;
+    if (solved.farArm) {
+      pairs.push(['far upperArm', P.shoulder, solved.farArm.elbow, SEG.upperArm], ['far forearm', solved.farArm.elbow, solved.farArm.hand, SEG.forearm]);
+    }
     pairs.push(
       ['thigh', P.hip, P.knee, SEG.thigh],
       ['shin', P.knee, P.ankle, SEG.shin],
@@ -127,7 +146,7 @@ function checkContacts(anim: ExerciseAnimation, e: number): string[] {
   const errors: string[] = [];
   if (anim.front) {
     const j = frontJoints(anim, e);
-    if (anim.hang === undefined) {
+    if (anim.hang === undefined && !anim.headEnd) {
       if (!near(j.ankleL, j.feet[0]) || !near(j.ankleR, j.feet[1])) errors.push('a planted foot left its spot (leg out of reach)');
     }
     if (j.grips && (!near(j.handL, j.grips[0]) || !near(j.handR, j.grips[1]))) errors.push('a hand left the bar');
@@ -136,8 +155,11 @@ function checkContacts(anim: ExerciseAnimation, e: number): string[] {
   const s = solve(anim, e);
   if (!near(s.joints[anim.pin.joint], s.anchor) && !(anim.ik && anim.pin.joint === 'hand')) errors.push(`pinned ${anim.pin.joint} drifted`);
   if (anim.ik) {
-    // Push-up: toe and hands stay on the floor, and the IK reach clamp never engages.
+    // The IK reach clamp never engages.
     if (dist(s.joints.shoulder, anim.ik.hand) >= IK_REACH) errors.push('shoulder is out of the arm’s reach');
+  }
+  if (anim.ik && anim.hand === 'flat') {
+    // Floor exercises (push-up): toe and hands stay on the floor.
     const toe = Math.max(...shoePoints(s.joints.ankle, s.foot).map((p) => p[1]));
     const hand = s.joints.hand[1] + 3.4;
     if (Math.abs(toe - GROUND_Y) > 1.5) errors.push(`toe is ${(toe - GROUND_Y).toFixed(1)} off the ground`);
@@ -166,14 +188,26 @@ const ANGLE_KEYS: (keyof Angles)[] = ['thigh', 'shin', 'torso', 'neck', 'upperAr
 function checkSwings(anim: SideAnimation | FrontAnimation): string[] {
   const swings: [string, number][] = [];
   if (anim.front) {
-    swings.push(
-      ['lean', anim.end.lean - anim.start.lean],
-      ['upper arm', anim.end.arm[0] - anim.start.arm[0]],
-      ['forearm', anim.end.arm[1] - anim.start.arm[1]],
-    );
+    const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
+    for (let i = 1; i < poses.length; i++) {
+      const [a, b] = [poses[i - 1], poses[i]];
+      swings.push(['lean', b.lean - a.lean], ['upper arm', b.arm[0] - a.arm[0]], ['forearm', b.arm[1] - a.arm[1]]);
+      if (a.armL || b.armL) {
+        const [la, lb] = [a.armL ?? a.arm, b.armL ?? b.arm];
+        swings.push(['left upper arm', lb[0] - la[0]], ['left forearm', lb[1] - la[1]]);
+      }
+    }
   } else {
     const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
     for (let i = 1; i < poses.length; i++) for (const k of ANGLE_KEYS) swings.push([k, poses[i][k] - poses[i - 1][k]]);
+    // Independently posed far limbs interpolate the same way.
+    const chain = <T extends object>(limb: { start: T; via?: T; end: T } | undefined, keys: (keyof T & string)[], label: string) => {
+      if (!limb) return;
+      const ps = limb.via ? [limb.start, limb.via, limb.end] : [limb.start, limb.end];
+      for (let i = 1; i < ps.length; i++) for (const k of keys) swings.push([`${label} ${k}`, Number(ps[i][k]) - Number(ps[i - 1][k])]);
+    };
+    chain(anim.far, ['thigh', 'shin'], 'far');
+    chain(anim.farArm, ['upperArm', 'forearm'], 'far');
   }
   return swings.filter(([, d]) => Math.abs(d) >= 180).map(([k, d]) => `${k} swings ${Math.abs(d).toFixed(0)}° (add a via pose)`);
 }

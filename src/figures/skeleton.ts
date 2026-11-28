@@ -51,7 +51,14 @@ export interface SideFrame {
   /** Where the pin joint belongs this frame. */
   anchor: Pt;
   far: { knee: Pt; ankle: Pt; thigh: number; shin: number; foot: number } | null;
+  farArm: { elbow: Pt; hand: Pt; upperArm: number; forearm: number } | null;
+  /** Where the fist (and any held weight) is drawn, and the direction it points: the hand, bent at the wrist. */
+  fist: Pt;
+  fistDeg: number;
 }
+
+/** The wrist sits this far back from the hand point, along the forearm. */
+export const WRIST_BACK = 9;
 
 /** Joints in figure space (before the view transform) at eased progress e. */
 export function solve(anim: SideAnimation, e: number): SideFrame {
@@ -79,5 +86,15 @@ export function solve(anim: SideAnimation, e: number): SideFrame {
     const knee = step(joints.hip, SEG.thigh, thigh);
     far = { knee, ankle: step(knee, SEG.shin, shin), thigh, shin, foot: anim.far.foot ? pair(anim.far.foot, e) : foot };
   }
-  return { joints, angles, foot, anchor, far };
+  let farArm: SideFrame['farArm'] = null;
+  if (anim.farArm) {
+    const { upperArm, forearm } = through(['upperArm', 'forearm'] as const, anim.farArm.start, anim.farArm.via, anim.farArm.end, e);
+    const elbow = step(joints.shoulder, SEG.upperArm, upperArm);
+    farArm = { elbow, hand: step(elbow, SEG.forearm, forearm), upperArm, forearm };
+  }
+  const bend = pair(anim.wrist ?? 0, e);
+  const fistDeg = angles.forearm + bend;
+  const wristPt = step(joints.hand, -WRIST_BACK, angles.forearm);
+  const fist = bend ? step(wristPt, WRIST_BACK, fistDeg) : joints.hand;
+  return { joints, angles, foot, anchor, far, farArm, fist, fistDeg };
 }
