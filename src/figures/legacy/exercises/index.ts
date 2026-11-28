@@ -31,7 +31,7 @@ import { wallSit } from './wallSit';
 
 /**
  * Old-style figures for the exercises that don't have an illustrated figure yet. Delete each entry once
- * the new one lands in ../../exercises. (dbCurl, dbCalfRaise and gluteBridge are kept unregistered:
+ * the new one lands in ../../exercises. (dbCalfRaise and gluteBridge are kept unregistered:
  * variants here still build on their poses.)
  */
 export const ANIMATIONS: AnyAnimation[] = [
