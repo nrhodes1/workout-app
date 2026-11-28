@@ -234,18 +234,37 @@ p { margin: 0; }
 .set-label { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .set-label .big { font-family: var(--display); font-size: 1.35rem; }
 .cue { color: var(--muted); }
-.spacer { flex: 1; }
 .done-btn { min-height: 76px; font-size: 1.25rem; }
-.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.strip button {
-  min-height: 56px; border: 1px solid var(--rule); border-radius: 4px; background: transparent; font-variant-numeric: tabular-nums;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.1rem; font-family: var(--display);
+/* The scrolling content leaves room for the pinned dock (its height is set by the dock itself). */
+.workout:has(.w-dock) { padding-bottom: calc(var(--dock-h, 220px) + 16px); }
+.w-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--paper);
+  padding: 12px 20px calc(var(--safe-bottom) + 14px);
+  box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, 0.18);
 }
-.strip button .s { font-family: var(--sans); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.strip button.logged { border-color: var(--ink); }
-.strip button.current { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.strip button.current .s { color: var(--paper); opacity: 0.7; }
-.strip button.edited-set .s::after { content: ' ·e'; color: var(--accent); }
+.w-dock-inner { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+.w-dock .countdown { font-size: 3.6rem; padding: 0; }
+.set-bar { display: flex; align-items: center; gap: 6px; }
+.set-pill { flex: 1 0 auto; width: auto; min-height: 56px; border-radius: 999px; font-size: 1.1rem; padding: 0 12px; white-space: nowrap; }
+.set-dot {
+  flex: 0 1 52px; min-width: 40px; height: auto; aspect-ratio: 1; border-radius: 50%; padding: 0; border: 1px solid var(--rule); background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+  font-family: var(--display); font-size: 1.15rem; color: var(--muted); position: relative;
+}
+.set-dot:disabled { opacity: 1; cursor: default; }
+.set-dot.logged { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.set-dot.logged:active { opacity: 0.85; }
+.set-dot .r { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.set-dot .w { font-family: var(--sans); font-size: 0.66rem; opacity: 0.75; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.set-bar { min-width: 0; }
+.set-pill .narrow-only { display: none; }
+@media (max-width: 379px) {
+  .set-pill { font-size: 1rem; padding: 0 10px; }
+  .set-dot .r { font-size: 1rem; }
+  .set-pill .wide-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .set-pill .narrow-only { display: inline; }
+}
+.set-dot.edited-set::after { content: ''; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
 .countdown { font-family: var(--display); font-size: 6.5rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding: 18px 0; }
 .countdown small { font-size: 1.4rem; color: var(--muted); margin-left: 4px; }
 
