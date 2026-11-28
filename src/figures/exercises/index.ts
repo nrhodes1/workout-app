@@ -25,6 +25,7 @@ import { hangingKneeRaise } from './hangingKneeRaise';
 import { pullUp } from './pullUp';
 import { pushUp } from './pushUp';
 import { widePullUp } from './widePullUp';
+import { widePushup } from './widePushup';
 
 /**
  * Illustrated figures. Ids must match the planner's exercise ids (the checks enforce it). Exercises that
@@ -57,6 +58,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   pullUp,
   pushUp,
   widePullUp,
+  widePushup,
 ];
 
 const BY_ID: Record<string, ExerciseAnimation> = Object.fromEntries(ANIMATIONS.map((a) => [a.id, a]));

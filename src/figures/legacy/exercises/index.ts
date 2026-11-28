@@ -50,7 +50,6 @@ import { pushupHoldLow } from './pushupHoldLow';
 import { singleLegCalfRaise } from './singleLegCalfRaise';
 import { singleLegGluteBridge } from './singleLegGluteBridge';
 import { wallSit } from './wallSit';
-import { widePushup } from './widePushup';
 
 /**
  * Old-style figures for the exercises that don't have an illustrated figure yet. Delete each entry once
@@ -109,7 +108,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   singleLegCalfRaise,
   singleLegGluteBridge,
   wallSit,
-  widePushup,
 ];
 
 const BY_ID: Record<string, AnyAnimation> = Object.fromEntries(ANIMATIONS.map((a) => [a.id, a]));
