@@ -148,8 +148,11 @@ function checkContacts(anim: ExerciseAnimation, e: number): string[] {
   const s = solve(anim, e);
   if (!near(s.joints[anim.pin.joint], s.anchor) && !(anim.ik && anim.pin.joint === 'hand')) errors.push(`pinned ${anim.pin.joint} drifted`);
   if (anim.ik) {
-    // Push-up: toe and hands stay on the floor, and the IK reach clamp never engages.
+    // The IK reach clamp never engages.
     if (dist(s.joints.shoulder, anim.ik.hand) >= IK_REACH) errors.push('shoulder is out of the arm’s reach');
+  }
+  if (anim.ik && anim.hand === 'flat') {
+    // Floor exercises (push-up): toe and hands stay on the floor.
     const toe = Math.max(...shoePoints(s.joints.ankle, s.foot).map((p) => p[1]));
     const hand = s.joints.hand[1] + 3.4;
     if (Math.abs(toe - GROUND_Y) > 1.5) errors.push(`toe is ${(toe - GROUND_Y).toFixed(1)} off the ground`);
