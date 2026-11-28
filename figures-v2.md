@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **58 use the new illustrated figures** from the reference implementation in `SPECS/`. The **25 below still need one**: 20 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **59 use the new illustrated figures** from the reference implementation in `SPECS/`. The **24 below still need one**: 19 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -13,7 +13,7 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
 
-## B. Need a bench drawn first (10)
+## B. Need a bench drawn first (9)
 
 The spec leaves the bench "reserved, not authored" because it assumes a dumbbells-and-bar home setup. The app does support a bench, so these need the bench added to the engine once, then the poses.
 
@@ -21,7 +21,6 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 |---|---|---|---|
 | Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 | Seated Dumbbell Shoulder Press | `db-seated-press` | old | overhead press |
-| Bench Skull Crusher | `db-bench-skullcrusher` | old | floor press |
 | Bench Dip | `bench-dip` | old | new pose, hands fixed on the bench |
 | Bench-Supported One-Arm Row | `db-bench-row` | old | bent-over row |
 | Bench Dumbbell Pullover | `db-bench-pullover` | old | floor pullover |
