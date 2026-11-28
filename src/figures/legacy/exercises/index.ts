@@ -1,5 +1,4 @@
 import type { AnyAnimation } from '../types';
-import { birdDog } from './birdDog';
 import { dbBenchFly } from './dbBenchFly';
 import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbFloorFly } from './dbFloorFly';
@@ -14,7 +13,6 @@ import { wallSit } from './wallSit';
  * the new one lands in ../../exercises.
  */
 export const ANIMATIONS: AnyAnimation[] = [
-  birdDog,
   dbBenchFly,
   dbConcentrationCurl,
   dbFloorFly,

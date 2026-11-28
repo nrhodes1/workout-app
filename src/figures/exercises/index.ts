@@ -1,5 +1,6 @@
 import type { ExerciseAnimation } from '../types';
 import { benchDip } from './benchDip';
+import { birdDog } from './birdDog';
 import { bodyweightSquat } from './bodyweightSquat';
 import { chinUp } from './chinUp';
 import { crunch } from './crunch';
@@ -75,6 +76,7 @@ import { widePushup } from './widePushup';
  */
 export const ANIMATIONS: ExerciseAnimation[] = [
   benchDip,
+  birdDog,
   bodyweightSquat,
   chinUp,
   crunch,
