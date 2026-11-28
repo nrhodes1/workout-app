@@ -1,0 +1,8 @@
+# Minimal project file so the Supabase CLI can deploy the function in supabase/functions.
+project_id = "home-strength-planner"
+
+[functions.notify]
+# The gateway's own token check is off because the newer sb_publishable_ keys are not JWTs and would be refused.
+# The function checks credentials itself: the schedule must send the x-cron-secret header, and the test button
+# must send a valid signed-in user's token. Anything else gets a 401.
+verify_jwt = false
