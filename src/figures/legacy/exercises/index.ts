@@ -25,7 +25,6 @@ import { dbRenegadeRow } from './dbRenegadeRow';
 import { dbSeatedCurl } from './dbSeatedCurl';
 import { dbSeatedPress } from './dbSeatedPress';
 import { dbSingleLegRdl } from './dbSingleLegRdl';
-import { dbSplitSquat } from './dbSplitSquat';
 import { dbStepUp } from './dbStepUp';
 import { dbStiffLegDeadlift } from './dbStiffLegDeadlift';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
@@ -76,7 +75,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbSeatedCurl,
   dbSeatedPress,
   dbSingleLegRdl,
-  dbSplitSquat,
   dbStepUp,
   dbStiffLegDeadlift,
   dbStraightArmPulldown,
