@@ -31,6 +31,7 @@ import { dbPushPress } from './dbPushPress';
 import { dbRdl } from './dbRdl';
 import { dbReverseFly } from './dbReverseFly';
 import { dbReverseLunge } from './dbReverseLunge';
+import { dbSeatedPress } from './dbSeatedPress';
 import { dbShrug } from './dbShrug';
 import { dbSingleLegRdl } from './dbSingleLegRdl';
 import { dbSkullcrusher } from './dbSkullcrusher';
@@ -97,6 +98,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbRdl,
   dbReverseFly,
   dbReverseLunge,
+  dbSeatedPress,
   dbShrug,
   dbSingleLegRdl,
   dbSkullcrusher,
