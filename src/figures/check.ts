@@ -70,6 +70,14 @@ export function extents(anim: ExerciseAnimation, e: number): Disc[] {
     const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
     out.push(disc(drawn(s.far.knee), 6), disc(drawn(s.far.ankle), 4), ...shoeOutline(s.far.ankle, s.far.foot).map((p) => disc(drawn(p))));
   }
+  if (s.farArm) {
+    const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
+    out.push(disc(drawn(s.farArm.elbow), 4), disc(drawn(s.farArm.hand), 4.7));
+  }
+  if (anim.bench) {
+    const b = anim.bench;
+    out.push(disc([b.x0 - 1.5, b.top - 1.5]), disc([b.x1 + 1.5, b.top - 1.5]), disc([b.x0 + 12, GROUND_Y]), disc([b.x1 - 12, GROUND_Y]));
+  }
   if (anim.held?.type === 'plate') {
     const { r, off } = anim.held;
     out.push(disc(P.hand, r), disc([P.hand[0] - off[0], P.hand[1] - off[1]], r));
@@ -109,7 +117,11 @@ function checkLengths(anim: ExerciseAnimation, e: number): string[] {
     // The front-view torso is foreshortened on purpose (`scale`), so it is held to that length.
     pairs.push(['torso', j.hip, j.shoulder, SEG.torso * j.pose.scale]);
   } else {
-    const P = solve(anim, e).joints;
+    const solved = solve(anim, e);
+    const P = solved.joints;
+    if (solved.farArm) {
+      pairs.push(['far upperArm', P.shoulder, solved.farArm.elbow, SEG.upperArm], ['far forearm', solved.farArm.elbow, solved.farArm.hand, SEG.forearm]);
+    }
     pairs.push(
       ['thigh', P.hip, P.knee, SEG.thigh],
       ['shin', P.knee, P.ankle, SEG.shin],
@@ -174,6 +186,14 @@ function checkSwings(anim: SideAnimation | FrontAnimation): string[] {
   } else {
     const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
     for (let i = 1; i < poses.length; i++) for (const k of ANGLE_KEYS) swings.push([k, poses[i][k] - poses[i - 1][k]]);
+    // Independently posed far limbs interpolate the same way.
+    const chain = <T extends object>(limb: { start: T; via?: T; end: T } | undefined, keys: (keyof T & string)[], label: string) => {
+      if (!limb) return;
+      const ps = limb.via ? [limb.start, limb.via, limb.end] : [limb.start, limb.end];
+      for (let i = 1; i < ps.length; i++) for (const k of keys) swings.push([`${label} ${k}`, Number(ps[i][k]) - Number(ps[i - 1][k])]);
+    };
+    chain(anim.far, ['thigh', 'shin'], 'far');
+    chain(anim.farArm, ['upperArm', 'forearm'], 'far');
   }
   return swings.filter(([, d]) => Math.abs(d) >= 180).map(([k, d]) => `${k} swings ${Math.abs(d).toFixed(0)}° (add a via pose)`);
 }

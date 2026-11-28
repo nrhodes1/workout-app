@@ -8,6 +8,8 @@ import { ANIMATIONS, getAnimation } from './exercises';
 import { PLANNER_MUSCLES, dayMuscles, exerciseMuscles } from './muscles';
 import { flatten } from './nodes';
 import { MAP_BACK, MAP_FRONT } from './regions';
+import { sideFrame } from './sideScene';
+import { solve } from './skeleton';
 import { fractionAt, loopLength, progressAt } from './timeline';
 
 // Run with: npm run check:figures
@@ -22,6 +24,30 @@ describe('illustrated figure checks', () => {
       expect(checkAnimation(anim, ids)).toEqual([]);
     });
   }
+});
+
+describe('side-view equipment and far limbs', () => {
+  const base = getAnimation('db-curl');
+  if (!base || base.front) throw new Error('db-curl should be a side-view figure');
+  const anim = {
+    ...base,
+    bench: { x0: 20, x1: 120, top: 190 },
+    farArm: { start: { upperArm: 90, forearm: 90 }, end: { upperArm: 0, forearm: -90 } },
+  };
+
+  it('draws the bench behind the far limbs and the body', () => {
+    const parts = flatten(sideFrame(anim, 0, 't')).map((n) => n.part);
+    expect(parts.indexOf('bench')).toBeGreaterThan(-1);
+    expect(parts.indexOf('bench')).toBeLessThan(parts.indexOf('far-limbs'));
+    expect(parts.indexOf('far-limbs')).toBeLessThan(parts.indexOf('body'));
+  });
+
+  it('poses the far arm on its own, at fixed lengths', () => {
+    const top = solve(anim, 1);
+    expect(top.farArm).not.toBeNull();
+    expect(top.farArm!.hand).not.toEqual(top.joints.hand);
+    expect(top.farArm!.elbow[0] - top.joints.shoulder[0]).toBeCloseTo(38);
+  });
 });
 
 describe('coverage', () => {

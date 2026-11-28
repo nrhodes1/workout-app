@@ -48,6 +48,18 @@ export type Held =
 
 export type Prop = 'pullUpBar';
 
+/** A flat bench, side on, in figure space: the pad spans x0..x1 with its top at `top`; the legs reach the ground. */
+export interface Bench {
+  x0: number;
+  x1: number;
+  top: number;
+}
+
+export interface ArmAngles {
+  upperArm: number;
+  forearm: number;
+}
+
 /** Fit transform: one constant offset and scale per exercise. */
 export interface View {
   s: number;
@@ -78,6 +90,8 @@ export interface SideAnimation extends Meta {
   pin: Pin;
   foot?: number | [number, number]; // shoe rotation about the ankle; a pair is start and end
   far?: { start: LegAngles; end: LegAngles; via?: LegAngles; foot?: [number, number] }; // independent far leg (lunge)
+  farArm?: { start: ArmAngles; end: ArmAngles; via?: ArmAngles }; // independent far arm (braced on a bench, bird dog)
+  bench?: Bench;
   face?: number; // facing angle override, for lying exercises (-90 = face up)
   start: Angles;
   end: Angles;

@@ -13,7 +13,7 @@ export function debugNodes(anim: ExerciseAnimation, e: number): FigNode[] {
     rows = [['lean', j.pose.lean], ['upper arm', j.pose.arm[0]], ['forearm', j.pose.arm[1]], ['shrug', j.pose.shrug]];
   } else {
     const s = solve(anim, e);
-    joints = Object.values(s.joints);
+    joints = [...Object.values(s.joints), ...(s.far ? [s.far.knee, s.far.ankle] : []), ...(s.farArm ? [s.farArm.elbow, s.farArm.hand] : [])];
     rows = Object.entries(s.angles);
   }
   const { tx, ty, s } = anim.view;
