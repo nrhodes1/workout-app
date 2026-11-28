@@ -37,6 +37,7 @@ import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbOneArmRow } from './dbOneArmRow';
 import { dbOverheadExtension } from './dbOverheadExtension';
 import { dbOverheadPress } from './dbOverheadPress';
+import { dbProneY } from './dbProneY';
 import { dbPullover } from './dbPullover';
 import { dbPushPress } from './dbPushPress';
 import { dbRdl } from './dbRdl';
@@ -125,6 +126,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbOneArmRow,
   dbOverheadExtension,
   dbOverheadPress,
+  dbProneY,
   dbPullover,
   dbPushPress,
   dbRdl,
