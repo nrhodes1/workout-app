@@ -42,6 +42,7 @@ import { diamondPushup } from './diamondPushup';
 import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
 import { hangingLegRaise } from './hangingLegRaise';
+import { hollowHold } from './hollowHold';
 import { jumpSquat } from './jumpSquat';
 import { legRaise } from './legRaise';
 import { neutralPullUp } from './neutralPullUp';
@@ -102,6 +103,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   gluteBridge,
   hangingKneeRaise,
   hangingLegRaise,
+  hollowHold,
   jumpSquat,
   legRaise,
   neutralPullUp,
