@@ -1,5 +1,4 @@
 import type { AnyAnimation } from '../types';
-import { dbBenchFly } from './dbBenchFly';
 import { dbProneY } from './dbProneY';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 
@@ -8,7 +7,6 @@ import { dbStraightArmPulldown } from './dbStraightArmPulldown';
  * the new one lands in ../../exercises.
  */
 export const ANIMATIONS: AnyAnimation[] = [
-  dbBenchFly,
   dbProneY,
   dbStraightArmPulldown,
 ];

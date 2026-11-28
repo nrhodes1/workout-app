@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **80 use the new illustrated figures** from the reference implementation in `SPECS/`. The **3 below still need one**: 3 keep their old-style figure in the meantime (`src/figures/legacy/`), and 0 have no figure at all.
+The app has 83 exercises. **81 use the new illustrated figures** from the reference implementation in `SPECS/`. The **2 below still need one**: 2 keep their old-style figure in the meantime (`src/figures/legacy/`), and 0 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -13,13 +13,12 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
 
-## B. Need a bench drawn first (1)
+## B. Need a bench drawn first (0)
 
 The spec leaves the bench "reserved, not authored" because it assumes a dumbbells-and-bar home setup. The app does support a bench, so these need the bench added to the engine once, then the poses.
 
 | Exercise | id | Shows today | Start from |
 |---|---|---|---|
-| Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 
 ## C. Need a new engine ability (2)
 
