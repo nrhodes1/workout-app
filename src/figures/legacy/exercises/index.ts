@@ -23,8 +23,7 @@ import { wallSit } from './wallSit';
 
 /**
  * Old-style figures for the exercises that don't have an illustrated figure yet. Delete each entry once
- * the new one lands in ../../exercises. (dbCalfRaise and gluteBridge are kept unregistered:
- * variants here still build on their poses.)
+ * the new one lands in ../../exercises.
  */
 export const ANIMATIONS: AnyAnimation[] = [
   benchDip,
