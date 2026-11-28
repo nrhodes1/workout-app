@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SessionLog } from '../components/SessionLog';
 import { Sheet, SetSheet } from '../components/SetSheet';
@@ -151,11 +151,13 @@ function ExerciseView({ sid, session, index, onOpenList }: { sid: string; sessio
 
       <p className="cue">{ex.cue}</p>
 
+      {/* Pinned to the bottom: the inputs for the current set, then one bar of sets with the action pill in it. */}
       {current !== null ? (
         timed ? (
           <TimedEntry
             key={`${ex.id}-${current}`}
             planned={planned}
+            bar={(pill) => <SetBar planned={planned} logged={logged} current={current} timed pill={pill} onEdit={setEditing} />}
             onDone={(seconds) =>
               commit({
                 exerciseId: ex.id,
@@ -176,6 +178,7 @@ function ExerciseView({ sid, session, index, onOpenList }: { sid: string; sessio
             loaded={requiresDumbbell(ex)}
             unit={weightUnit(ex)}
             dumbbells={dumbbells}
+            bar={(pill) => <SetBar planned={planned} logged={logged} current={current} timed={false} pill={pill} onEdit={setEditing} />}
             onDone={(reps, weightLb) =>
               commit({
                 exerciseId: ex.id,
@@ -189,34 +192,30 @@ function ExerciseView({ sid, session, index, onOpenList }: { sid: string; sessio
           />
         )
       ) : (
-        <button className="btn primary done-btn" onClick={() => goTo(index + 1)}>
-          {index + 1 >= session.planned.length ? 'Finish' : 'Next exercise'}
-        </button>
-      )}
-
-      <div className="spacer" />
-
-      <div>
-        <div className="strip" aria-label="Sets">
-          {Array.from({ length: planned.sets }, (_, i) => {
-            const s = logged.find((x) => x.setIndex === i);
-            const label = s ? (timed ? `${s.seconds}s` : String(s.reps)) : '—';
-            const cls = s ? `logged${s.edited ? ' edited-set' : ''}` : i === current ? 'current' : '';
-            return (
-              <button
-                key={i}
-                className={cls}
-                disabled={!s}
-                onClick={() => s && setEditing(i)}
-                aria-label={s ? `Edit set ${i + 1}: ${label}` : `Set ${i + 1} not done`}
-              >
-                {label}
-                <span className="s">Set {i + 1}</span>
+        <Dock>
+          <SetBar
+            planned={planned}
+            logged={logged}
+            current={null}
+            timed={timed}
+            onEdit={setEditing}
+            pill={
+              <button className="btn primary set-pill" onClick={() => goTo(index + 1)}>
+                {index + 1 >= session.planned.length ? (
+                  'Finish'
+                ) : (
+                  <>
+                    <span className="wide-only">Next exercise</span>
+                    <span className="narrow-only" aria-hidden="true">
+                      Next →
+                    </span>
+                  </>
+                )}
               </button>
-            );
-          })}
-        </div>
-      </div>
+            }
+          />
+        </Dock>
+      )}
 
       {editingSet && (
         <SetSheet
@@ -260,6 +259,7 @@ function RepEntry({
   loaded,
   unit,
   dumbbells,
+  bar,
   onDone,
 }: {
   planned: PlannedExercise;
@@ -269,24 +269,36 @@ function RepEntry({
   loaded: boolean;
   unit: string;
   dumbbells: number[];
+  /** The set bar, given the action pill to place at the current set. */
+  bar: (pill: ReactNode) => ReactNode;
   onDone: (reps: number, weightLb: number) => void;
 }) {
   const [reps, setReps] = useState(planned.repTarget ?? 10);
   const [weight, setWeight] = useState(startWeight);
   return (
-    <>
+    <Dock>
       <div style={{ display: 'grid', gridTemplateColumns: loaded ? '1fr 1fr' : '1fr', gap: 12 }}>
-        <Stepper label="Reps" value={reps} onChange={setReps} max={200} compact={loaded} />
+        <Stepper label="Reps" value={reps} onChange={setReps} max={200} compact />
         {loaded && <Stepper label="Weight" unit={unit} value={weight} onChange={setWeight} stepFn={dumbbellStep(dumbbells)} max={500} compact />}
       </div>
-      <button className="btn accent done-btn" onClick={() => onDone(reps, loaded ? weight : 0)}>
-        Complete Set {setNumber} of {planned.sets}
-      </button>
-    </>
+      {bar(
+        <button className="btn accent set-pill" onClick={() => onDone(reps, loaded ? weight : 0)}>
+          Complete set {setNumber}
+        </button>,
+      )}
+    </Dock>
   );
 }
 
-function TimedEntry({ planned, onDone }: { planned: PlannedExercise; onDone: (seconds: number) => void }) {
+function TimedEntry({
+  planned,
+  bar,
+  onDone,
+}: {
+  planned: PlannedExercise;
+  bar: (pill: ReactNode) => ReactNode;
+  onDone: (seconds: number) => void;
+}) {
   const target = planned.seconds ?? 30;
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -316,28 +328,112 @@ function TimedEntry({ planned, onDone }: { planned: PlannedExercise; onDone: (se
   };
 
   return (
-    <>
+    <Dock>
       <div className="countdown" role="timer" aria-live="off">
         {startedAt === null ? target : remaining}
         <small>s</small>
       </div>
-      {startedAt === null ? (
-        <button
-          className="btn accent done-btn"
-          onClick={() => {
-            const t = Date.now();
-            setNow(t);
-            setStartedAt(t);
-          }}
-        >
-          Start
-        </button>
-      ) : (
-        <button className="btn done-btn" onClick={stop}>
-          Stop &amp; log {Math.min(target, Math.floor(elapsed))}s
-        </button>
+      {bar(
+        startedAt === null ? (
+          <button
+            className="btn accent set-pill"
+            onClick={() => {
+              const t = Date.now();
+              setNow(t);
+              setStartedAt(t);
+            }}
+          >
+            Start
+          </button>
+        ) : (
+          <button className="btn set-pill" onClick={stop}>
+            Stop &amp; log {Math.min(target, Math.floor(elapsed))}s
+          </button>
+        ),
       )}
-    </>
+    </Dock>
+  );
+}
+
+/**
+ * Fixed to the bottom of the screen. It reports its height so the scrolling content above can leave room for it.
+ */
+function Dock({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const root = el?.closest<HTMLElement>('.workout');
+    if (!el || !root) return;
+    const sync = () => root.style.setProperty('--dock-h', `${el.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--dock-h');
+    };
+  }, []);
+  return (
+    <div className="w-dock" ref={ref}>
+      <div className="w-dock-inner">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Every set of the exercise in one row: the action pill sits at the current set (or after the last one once all are
+ * logged), logged sets are circles showing reps over weight that open the edit sheet, and sets still to come are
+ * disabled outlines.
+ */
+function SetBar({
+  planned,
+  logged,
+  current,
+  timed,
+  pill,
+  onEdit,
+}: {
+  planned: PlannedExercise;
+  logged: LoggedSet[];
+  current: number | null;
+  timed: boolean;
+  pill: ReactNode;
+  onEdit: (setIndex: number) => void;
+}) {
+  const items: ReactNode[] = [];
+  for (let i = 0; i < planned.sets; i++) {
+    if (i === current) {
+      items.push(<Fragment key="pill">{pill}</Fragment>);
+      continue;
+    }
+    const s = logged.find((x) => x.setIndex === i);
+    if (!s) {
+      items.push(
+        <button key={i} className="set-dot" disabled aria-label={`Set ${i + 1}, not done yet`}>
+          {i + 1}
+        </button>,
+      );
+      continue;
+    }
+    const main = timed ? `${s.seconds}s` : String(s.reps);
+    const weight = !timed && s.weightLb > 0 ? s.weightLb : null;
+    items.push(
+      <button
+        key={i}
+        className={`set-dot logged${s.edited ? ' edited-set' : ''}`}
+        onClick={() => onEdit(i)}
+        aria-label={`Edit set ${i + 1}: ${main}${timed ? '' : ' reps'}${weight ? ` at ${weight} lb` : ''}`}
+      >
+        <span className="r">{main}</span>
+        {weight !== null && <span className="w">{weight}</span>}
+      </button>,
+    );
+  }
+  if (current === null) items.push(<Fragment key="pill">{pill}</Fragment>);
+  return (
+    <div className="set-bar" role="group" aria-label="Sets">
+      {items}
+    </div>
   );
 }
 
