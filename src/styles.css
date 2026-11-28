@@ -279,6 +279,16 @@ p { margin: 0; }
   --fig-debug: #1f6feb;
   display: block; width: 100%; aspect-ratio: 380 / 272; margin: 0 auto;
 }
+/* Illustrated figures (and the Today muscle map): dark outlines on the app surface, tinted muscles, accent weights. */
+.fig-art {
+  --fig-accent: var(--accent, #d85a30);
+  --fig-accent-soft: color-mix(in srgb, var(--fig-accent) 55%, var(--fig-surface));
+  --fig-body: var(--ink);
+  --fig-surface: var(--paper);
+  --fig-prop: var(--muted);
+  --fig-far: var(--paper-2);
+  --fig-ground: var(--rule);
+}
 .fig-wrap { width: 100%; margin: 0 auto; }
 .fig-sm .fig { max-height: 64px; }
 .fig-md .fig { max-height: 180px; }
@@ -297,6 +307,23 @@ p { margin: 0; }
 .workout-inner { gap: 16px; }
 .stepper.compact { grid-template-columns: 44px 1fr 44px; }
 .link-name.no-thumb { padding-left: 76px; } /* keeps names aligned with rows that have a thumbnail */
+
+/* ---------- today: muscle map ---------- */
+.mm-card {
+  padding: 14px 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+.mm-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mm-figs figure { margin: 0; text-align: center; }
+.mm-figs svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.mm-figs figcaption { margin-top: 2px; color: var(--muted); font-size: 0.82rem; }
+.mm-legend { display: flex; gap: 16px; justify-content: center; margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
+.mm-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 55%, var(--paper)); }
+.mm-dot.secondary { opacity: 0.45; }
+.mm-card + .section { margin-top: 22px; }
+.mm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.mm-chip { border: 1.5px solid var(--accent); border-radius: 4px; padding: 3px 10px; color: var(--accent); font-size: 0.85rem; }
+.mm-chip.secondary { border-color: var(--rule); color: var(--muted); }
 
 /* ---------- length dropdown and extra-workout picker ---------- */
 .meta-line { align-items: center; }

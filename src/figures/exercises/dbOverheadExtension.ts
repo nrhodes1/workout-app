@@ -1,13 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-// Forearms swing 150° from behind the head to straight up; end uses 270 (= -90) to keep the swing under 180°.
-export const dbOverheadExtension: ExerciseAnimation = {
+// Ported from `triext` in the reference implementation (SPECS).
+export const dbOverheadExtension: SideAnimation = {
   id: 'db-overhead-extension',
-  pin: { joint: 'ankle' },
-  start: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: -80, forearm: 120 },
-  end: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: -80, forearm: 270 },
-  held: { kind: 'dumbbell' },
+  pin: { joint: 'ankle', at: [88, 244] },
+  start: { thigh: 88, shin: 92, torso: -91, neck: -86, upperArm: -84, forearm: -200 },
+  end: { thigh: 88, shin: 92, torso: -91, neck: -86, upperArm: -86, forearm: -90 },
+  held: { type: 'plate', r: 13, off: [5, 3] },
   primary: ['triceps'],
-  secondary: ['abs'],
-  alt: 'Overhead triceps extension: hold one dumbbell overhead with both hands, lower it behind your head by bending your elbows, then straighten your arms.',
+  secondary: ['rearDelts'],
+  timing: [500, 1100, 500, 1500],
+  view: { s: 0.824, tx: 129.3, ty: 46.6, ground: true },
+  alt: 'Overhead triceps extension: with the dumbbell overhead, lower it behind your head by bending your elbows, then straighten your arms.',
 };

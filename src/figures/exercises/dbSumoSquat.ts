@@ -1,13 +1,14 @@
-import type { ExerciseAnimation } from '../types';
+import type { FrontAnimation } from '../types';
 
-export const dbSumoSquat: ExerciseAnimation = {
+// Ported from `sumo` in the reference implementation (SPECS).
+export const dbSumoSquat: FrontAnimation = {
   id: 'db-sumo-squat',
-  pin: { joint: 'ankle' },
-  start: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: 75, forearm: 75 },
-  end: { thigh: 15, shin: 100, torso: -65, neck: -75, upperArm: 85, forearm: 85 },
-  held: { kind: 'dumbbell' },
-  timing: { holdStart: 500, toEnd: 1900, holdEnd: 600, toStart: 1500 },
-  primary: ['quads', 'glutes'],
-  secondary: ['hamstrings', 'forearms'],
-  alt: 'Sumo squat: hold one dumbbell hanging between your legs, sit down with your chest up, then stand tall.',
+  front: true,
+  start: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 12], feet: [-62, 62], arm: [25, 250] },
+  end: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 58], feet: [-62, 62], arm: [25, 250] },
+  held: 'vert',
+  primary: ['quads', 'adductors'],
+  timing: [600, 1800, 500, 1200],
+  view: { s: 1, tx: 0, ty: 1, ground: true },
+  alt: 'Sumo squat, seen from the front: in a wide stance with a dumbbell held in both hands, squat down with your chest up, then stand.',
 };

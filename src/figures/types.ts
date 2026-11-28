@@ -1,29 +1,37 @@
 export type Pt = [number, number];
 
+/** Absolute screen degrees: 0 = forward (right), 90 = down, -90 = up. */
 export interface Angles {
   thigh: number; // hip → knee
   shin: number; // knee → ankle
   torso: number; // hip → shoulder
   neck: number; // shoulder → head center
-  upperArm: number; // shoulder → elbow
-  forearm: number; // elbow → hand
-  foot?: number; // heel → toe, default 0
+  upperArm: number; // shoulder → elbow (ignored when ik is set)
+  forearm: number; // elbow → hand (ignored when ik is set)
 }
 
 export type Pin =
-  | { joint: 'ankle' | 'toe'; at?: Pt } // default: foot on the ground line
-  | { joint: 'hand' | 'hip' | 'shoulder'; at: Pt };
+  | { joint: 'ankle'; at: Pt; to?: Pt } // standing and push-up; `to` moves the anchor over the motion (calf raise)
+  | { joint: 'hand' | 'hip'; at: Pt }; // hanging (pull-up); hip for floor press
+
+export interface Ik {
+  hand: Pt; // fixed hand target in canvas space
+  side: 1 | -1;
+}
 
 export type Region =
   | 'glutes'
   | 'hamstrings'
   | 'quads'
+  | 'adductors'
   | 'calves'
   | 'lowerBack'
   | 'upperBack'
   | 'lats'
+  | 'traps'
   | 'chest'
   | 'abs'
+  | 'obliques'
   | 'frontDelts'
   | 'sideDelts'
   | 'rearDelts'
@@ -31,147 +39,84 @@ export type Region =
   | 'triceps'
   | 'forearms';
 
-export interface Held {
-  kind: 'dumbbell' | 'barbell'; // barbell = plate seen end-on
-  view?: 'end-on' | 'side'; // dumbbell only; 'side' = axis perpendicular to forearm
+/** Regions the side view can draw; the others only exist from the front or back. */
+export type SideRegion = Exclude<Region, 'adductors' | 'traps' | 'obliques'>;
+
+export type Held =
+  | { type: 'plate'; r: number; off: Pt } // barbell plate r 20 off [7, 4]; dumbbell end-on r 13 off [5, 3]
+  | { type: 'vert' }; // dumbbell held vertically (goblet squat)
+
+export type Prop = 'pullUpBar';
+
+/** Fit transform: one constant offset and scale per exercise. */
+export interface View {
+  s: number;
+  tx: number;
+  ty: number;
+  ground: boolean; // false when hanging
+  shadow?: boolean; // long ground shadow for floor exercises
 }
 
-export type Prop = { kind: 'pullUpBar'; at: Pt } | { kind: 'bench'; at: Pt; angle?: number };
+/** ms: hold at start, move to end, hold at end, move back. */
+export type Timing = [holdStart: number, toEnd: number, holdEnd: number, toStart: number];
 
-export interface Timing {
-  holdStart: number;
-  toEnd: number;
-  holdEnd: number;
-  toStart: number;
+interface Meta {
+  id: string; // must match the planner's exercise id
+  timing?: Timing;
+  view: View;
+  thumbPose?: 0 | 1; // frame for static thumbnails, default 1
+  alt: string;
 }
 
-export interface LegPose {
+export interface LegAngles {
   thigh: number;
   shin: number;
-  foot?: number;
 }
 
-export interface ExerciseAnimation {
-  id: string; // must match the planner's exercise id
-  view?: 'side';
+export interface SideAnimation extends Meta {
+  front?: false;
   pin: Pin;
+  foot?: number | [number, number]; // shoe rotation about the ankle; a pair is start and end
+  far?: { start: LegAngles; end: LegAngles; via?: LegAngles; foot?: [number, number] }; // independent far leg (lunge)
+  face?: number; // facing angle override, for lying exercises (-90 = face up)
   start: Angles;
   end: Angles;
-  via?: Angles | Angles[]; // optional mid pose(s), evenly spaced, for non-linear paths or planted feet
+  via?: Angles;
+  ik?: Ik;
+  hand?: 'fist' | 'flat';
   held?: Held;
   props?: Prop[];
-  primary: Region[];
-  secondary?: Region[];
-  timing?: Timing; // ms
-  easing?: 'cubic' | 'sine' | 'linear'; // default 'cubic'
-  thumbPose?: 0 | 1; // frame for static thumbnails, default 1
-  /** Draw the working arm and its weight in front of the torso and muscle tints (rows, where the arm passes the body). */
-  armInFront?: boolean;
-  /** Static far-side arm, drawn behind the body: the supporting arm in a renegade row. */
-  farArm?: { upperArm: number; forearm: number; dx?: number };
-  /** Far-side leg, drawn behind the body and animated like the near leg (lunges, bird dog, mountain climber). */
-  farLeg?: { start: LegPose; end: LegPose; via?: LegPose | LegPose[] };
-  /** The near foot may leave the ground (mountain climber), so floor checks skip the toe. */
-  freeFoot?: boolean;
-  supine?: boolean; // lying on the back: the body's front faces up, so muscle regions flip front and back
-  alt: string;
+  primary: SideRegion[];
+  secondary?: SideRegion[];
 }
 
-export type SegmentName = 'thigh' | 'shin' | 'torso' | 'neck' | 'upperArm' | 'forearm';
-export type JointName = 'hip' | 'knee' | 'ankle' | 'heel' | 'toe' | 'shoulder' | 'head' | 'elbow' | 'hand';
-
-export interface Frame {
-  /** Interpolation fraction this frame was solved at (0 = start, 1 = end). */
-  t: number;
-  pts: Record<JointName, Pt>;
-  /** Resolved absolute angles for this frame (foot defaulted to 0). */
-  angles: Required<Angles>;
-}
-
-/** ---- Front and rear views -------------------------------------------------------------------
- * Same idea as the side model, seen from the front or behind. Angles are still screen-space degrees
- * (0 = right, 90 = down, -90 = up). "L" and "R" are the figure's sides AS SEEN ON SCREEN, in either view.
- */
-export interface ArmAngles {
-  upperArm: number;
-  forearm: number;
-}
-
-export interface FrontLeg {
-  thigh: number;
-  shin: number;
-}
-
+/** Front and back views: a pelvis-rooted rig, feet planted by leg IK, arms mirrored. */
 export interface FrontPose {
-  torso: number; // hip center → shoulder center; -90 = upright, other values lean or lie the body
-  neck: number;
-  armL: ArmAngles;
-  armR: ArmAngles;
-  legL: FrontLeg;
-  legR: FrontLeg;
-  /** Shoulders raised toward the ears, in units (shrug). Default 0. */
-  lift?: number;
-  /** Foreshortening of the torso for a bent-over body seen end-on, 1 = upright. Default 1. */
-  torsoLen?: number;
-  /** Neck length in units, default 21. Short for a head resting on the floor seen from the head end. */
-  neckLen?: number;
+  lean: number; // degrees from vertical, positive to screen right
+  scale: number; // torso length factor (bent-over views)
+  shrug: number;
+  pelvis: Pt; // offset from standing
+  feet: Pt; // [left, right] x offsets from center
+  arm: Pt; // [upperArm, forearm] from straight down, positive = outward
+  lift?: number; // heel raise
 }
 
-export type FrontPin =
-  | { joint: 'ankleL' | 'ankleR'; at?: Pt } // default: foot on the ground line
-  | { joint: 'handL' | 'handR' | 'hip' | 'shoulder'; at: Pt };
-
-/** A vertical post (doorframe) the figure can hold, or a bench seen end-on under a lying figure. */
-export type FrontProp = { kind: 'post'; at: Pt } | { kind: 'bench'; at: Pt };
-
-export interface FrontAnimation {
-  id: string;
-  view: 'front' | 'rear';
-  pin: FrontPin;
+export interface FrontAnimation extends Meta {
+  front: true;
+  back?: boolean;
   start: FrontPose;
   end: FrontPose;
-  /** Mid poses, evenly spaced between start and end. A list lets planted feet stay planted. */
-  via?: FrontPose | FrontPose[];
-  held?: Held;
-  heldHands?: 'both' | 'L' | 'R';
-  props?: FrontProp[];
+  held?: 'both' | 'R' | 'L' | 'vert';
+  head?: Pt; // head position relative to the shoulder midpoint
+  grip?: number; // hands fixed on a pull-up bar at CX ± grip
+  barY?: number;
+  hang?: number; // ankles hang at pelvis + hang
+  /** Display options used by the Today muscle map. */
+  still?: boolean;
+  sdrop?: number;
+  detailHands?: boolean;
   primary: Region[];
   secondary?: Region[];
-  /** Which limbs' muscle tints show. Default both. */
-  activeSide?: 'both' | 'L' | 'R';
-  /** Draw only the upper body (shoulders, head, arms): lying exercises seen from the head end. */
-  partial?: boolean;
-  timing?: Timing;
-  easing?: 'cubic' | 'sine' | 'linear';
-  thumbPose?: 0 | 1;
-  alt: string;
 }
 
-export type AnyAnimation = ExerciseAnimation | FrontAnimation;
-
-export function isFront(a: AnyAnimation): a is FrontAnimation {
-  return a.view === 'front' || a.view === 'rear';
-}
-
-export type FrontJoint =
-  | 'hip'
-  | 'hipL'
-  | 'hipR'
-  | 'kneeL'
-  | 'kneeR'
-  | 'ankleL'
-  | 'ankleR'
-  | 'shoulder'
-  | 'shoulderL'
-  | 'shoulderR'
-  | 'head'
-  | 'elbowL'
-  | 'elbowR'
-  | 'handL'
-  | 'handR';
-
-export interface FrontFrame {
-  t: number;
-  pts: Record<FrontJoint, Pt>;
-  pose: Required<Pick<FrontPose, 'torso' | 'neck' | 'lift' | 'torsoLen' | 'neckLen'>> & Pick<FrontPose, 'armL' | 'armR' | 'legL' | 'legR'>;
-}
+export type ExerciseAnimation = SideAnimation | FrontAnimation;

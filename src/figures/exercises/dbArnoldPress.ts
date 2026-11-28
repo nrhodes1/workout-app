@@ -1,13 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { FrontAnimation } from '../types';
 
-// Palms face you at the bottom and rotate away as you press; in side view that is the elbows rising and opening.
-export const dbArnoldPress: ExerciseAnimation = {
+// Ported from `arnold` in the reference implementation (SPECS).
+export const dbArnoldPress: FrontAnimation = {
   id: 'db-arnold-press',
-  pin: { joint: 'ankle' },
-  start: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: 45, forearm: -105 },
-  end: { thigh: 88, shin: 92, torso: -94, neck: -92, upperArm: -80, forearm: -90 },
-  held: { kind: 'dumbbell' },
-  primary: ['frontDelts', 'sideDelts', 'triceps'],
-  secondary: ['upperBack', 'abs'],
-  alt: 'Arnold press: start with the dumbbells in front of your chin, palms facing you, then rotate your palms away as you press overhead.',
+  front: true,
+  start: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 0], feet: [-14, 14], arm: [28, 205] },
+  end: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 0], feet: [-14, 14], arm: [168, 172] },
+  held: 'both',
+  primary: ['frontDelts', 'sideDelts'],
+  secondary: ['triceps'],
+  timing: [600, 1300, 500, 1800],
+  view: { s: 0.848, tx: 28.8, ty: 46.9, ground: true },
+  alt: 'Arnold press, seen from the front: start with the dumbbells at chin height, rotate your arms outward as you press overhead, then reverse.',
 };

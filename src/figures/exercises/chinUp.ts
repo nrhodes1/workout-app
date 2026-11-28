@@ -1,12 +1,18 @@
-import type { ExerciseAnimation } from '../types';
+import type { FrontAnimation } from '../types';
 
-export const chinUp: ExerciseAnimation = {
+// Ported from `bchinup` in the reference implementation (SPECS). Back view: the lats and upper back are the target.
+export const chinUp: FrontAnimation = {
   id: 'chinup',
-  pin: { joint: 'hand', at: [190, 28] },
-  start: { thigh: 95, shin: 175, torso: -96, neck: -88, upperArm: -78, forearm: -78, foot: 30 },
-  end: { thigh: 95, shin: 175, torso: -100, neck: -60, upperArm: 18, forearm: -135, foot: 30 },
-  props: [{ kind: 'pullUpBar', at: [190, 28] }],
-  primary: ['lats', 'biceps'],
-  secondary: ['upperBack', 'forearms'],
-  alt: 'Chin-up: hang from the bar with an underhand grip, then pull until your chin clears the bar and lower with control.',
+  front: true,
+  back: true,
+  start: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 52], feet: [-9, 9], arm: [0, 0] },
+  end: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 12], feet: [-9, 9], arm: [0, 0] },
+  grip: 22,
+  barY: 24,
+  hang: 127.5,
+  primary: ['lats', 'upperBack'],
+  secondary: ['triceps'],
+  timing: [400, 1400, 500, 1800],
+  view: { s: 0.858, tx: 27.1, ty: 0.3, ground: false },
+  alt: 'Chin-up, seen from behind: with an underhand shoulder-width grip, pull yourself up to the bar, then lower with control.',
 };

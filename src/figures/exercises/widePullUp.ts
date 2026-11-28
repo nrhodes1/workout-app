@@ -1,12 +1,18 @@
-import type { ExerciseAnimation } from '../types';
+import type { FrontAnimation } from '../types';
 
-export const widePullUp: ExerciseAnimation = {
+// Ported from `bpullup` in the reference implementation (SPECS). Back view: the lats are the target.
+export const widePullUp: FrontAnimation = {
   id: 'wide-pullup',
-  pin: { joint: 'hand', at: [190, 28] },
-  start: { thigh: 95, shin: 175, torso: -96, neck: -88, upperArm: -78, forearm: -78, foot: 30 },
-  end: { thigh: 95, shin: 175, torso: -102, neck: -80, upperArm: -4, forearm: -145, foot: 30 },
-  props: [{ kind: 'pullUpBar', at: [190, 28] }],
-  primary: ['lats', 'upperBack'],
-  secondary: ['biceps', 'rearDelts', 'forearms'],
-  alt: 'Wide-grip pull-up: hang with your hands well outside your shoulders, then pull your elbows down toward your back pockets.',
+  front: true,
+  back: true,
+  start: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 52], feet: [-9, 9], arm: [0, 0] },
+  end: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 12], feet: [-9, 9], arm: [0, 0] },
+  grip: 48,
+  barY: 24,
+  hang: 127.5,
+  primary: ['lats'],
+  secondary: ['triceps', 'traps'],
+  timing: [400, 1400, 500, 1800],
+  view: { s: 0.858, tx: 27.1, ty: 0.3, ground: false },
+  alt: 'Wide-grip pull-up, seen from behind: with your hands well outside your shoulders, pull your elbows down to lift your body, then lower to a full hang.',
 };

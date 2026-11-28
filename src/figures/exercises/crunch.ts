@@ -1,11 +1,14 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const crunch: ExerciseAnimation = {
+// Ported from `crunch` in the reference implementation (SPECS).
+export const crunch: SideAnimation = {
   id: 'crunch',
-  pin: { joint: 'hip', at: [190,243.5] },
-  start: { thigh: 220, shin: 136, torso: 0, neck: -20, upperArm: -60, forearm: 85 },
-  end: { thigh: 220, shin: 136, torso: -35, neck: -55, upperArm: -95, forearm: 50 },
-  supine: true,
+  pin: { joint: 'hip', at: [150, 239.3] }, // 0.2 above the reference, so the shoes stay on the floor
+  face: -90,
+  start: { thigh: -50, shin: 64, torso: 180, neck: 180, upperArm: 5, forearm: 5 },
+  end: { thigh: -50, shin: 64, torso: 212, neck: 224, upperArm: -8, forearm: -8 },
   primary: ['abs'],
-  alt: 'Crunch: with your hands lightly behind your head, curl your ribs toward your pelvis, then lower back down.',
+  timing: [400, 900, 500, 1200],
+  view: { s: 1, tx: 49.7, ty: -82.2, ground: true, shadow: true },
+  alt: 'Crunch: lying on your back with your knees bent, curl your ribs toward your pelvis, then lower.',
 };

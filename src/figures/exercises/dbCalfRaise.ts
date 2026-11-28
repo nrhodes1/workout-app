@@ -1,13 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { FrontAnimation } from '../types';
 
-// Pinned on the toe so the ball of the foot stays on the ground while the heel rises.
-export const dbCalfRaise: ExerciseAnimation = {
+// Ported from `bcalf` in the reference implementation (SPECS). Back view: the calves are the target.
+export const dbCalfRaise: FrontAnimation = {
   id: 'db-calf-raise',
-  pin: { joint: 'toe' },
-  start: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: 90, forearm: 90, foot: 0 },
-  end: { thigh: 94, shin: 106, torso: -92, neck: -90, upperArm: 90, forearm: 90, foot: 50 },
-  held: { kind: 'dumbbell' },
+  front: true,
+  back: true,
+  start: { lean: 0, scale: 1, shrug: 0, pelvis: [0, 0], feet: [-14, 14], arm: [3, 3], lift: 0 },
+  end: { lean: 0, scale: 1, shrug: 0, pelvis: [0, -12], feet: [-14, 14], arm: [3, 3], lift: 12 },
+  held: 'both',
   primary: ['calves'],
-  secondary: ['forearms'],
-  alt: 'Standing calf raise: rise onto the balls of your feet, pause at the top, then lower your heels below the starting point.',
+  timing: [500, 900, 700, 1300],
+  view: { s: 0.963, tx: 7.1, ty: 17.6, ground: true },
+  alt: 'Standing calf raise, seen from behind: rise onto the balls of your feet, pause at the top, then lower your heels slowly.',
 };

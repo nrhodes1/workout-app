@@ -1,14 +1,17 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const dbReverseLunge: ExerciseAnimation = {
+// Ported from `lunge` in the reference implementation (SPECS).
+export const dbReverseLunge: SideAnimation = {
   id: 'db-reverse-lunge',
-  pin: { joint: 'ankle' },
-  start: { thigh: 88, shin: 92, torso: -90, neck: -90, upperArm: 92, forearm: 92 },
-  end: { thigh: 2, shin: 95, torso: -82, neck: -82, upperArm: 94, forearm: 94 },
-  held: { kind: 'dumbbell' },
-  farLeg: { start: { thigh: 88, shin: 92, foot: 0 }, via: { thigh: 59.4, shin: 168.2, foot: 30 }, end: { thigh: 106.6, shin: 192.1, foot: 60 } },
-  timing: { holdStart: 500, toEnd: 1900, holdEnd: 600, toStart: 1500 },
+  pin: { joint: 'ankle', at: [88, 244] },
+  // `via` is added to the reference: it keeps the back toe from dipping through the floor mid-step.
+  far: { start: { thigh: 88, shin: 92 }, via: { thigh: 94, shin: 146.5 }, end: { thigh: 100, shin: 190 }, foot: [0, 60] },
+  start: { thigh: 88, shin: 92, torso: -91, neck: -88, upperArm: 90, forearm: 90 },
+  end: { thigh: 6, shin: 98, torso: -88, neck: -86, upperArm: 90, forearm: 90 },
+  held: { type: 'plate', r: 13, off: [5, 3] },
   primary: ['quads', 'glutes'],
-  secondary: ['hamstrings', 'forearms'],
-  alt: 'Dumbbell reverse lunge: step one foot back and lower until your front thigh is level with the floor, then push through the front heel to stand.',
+  secondary: ['hamstrings', 'calves'],
+  timing: [600, 1700, 500, 1200],
+  view: { s: 0.997, tx: 127.9, ty: 0.9, ground: true },
+  alt: 'Dumbbell reverse lunge: step back, lower your back knee toward the floor, then drive through your front heel to return.',
 };

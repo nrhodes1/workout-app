@@ -1,12 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ExerciseDetail } from '../components/ExerciseDetail';
+import { MuscleMap } from '../components/MuscleMap';
 import { SessionLog } from '../components/SessionLog';
 import { Sheet } from '../components/SetSheet';
 import { useInstall } from '../components/useInstall';
 import { getExercise } from '../data/exercises';
 import { ExerciseThumb } from '../figures/ExerciseFigure';
-import { getAnimation } from '../figures/exercises';
+import { hasFigure } from '../figures/model';
 import { describeTarget, weightLabel } from '../lib/builder';
 import { cheerFor } from '../lib/cheer';
 import { formatLong, formatShort } from '../lib/dates';
@@ -321,6 +322,8 @@ function PlannedView({
         </div>
       </header>
 
+      <MuscleMap exerciseIds={plan.exercises.map((p) => p.exerciseId)} />
+
       <button className="btn accent" onClick={onStart}>
         Start workout
       </button>
@@ -493,7 +496,7 @@ function PlanList({
             <li key={p.exerciseId} className={`ex-row${doneIds?.has(p.exerciseId) ? ' done' : ''}`}>
               <span className="idx">{i + 1}</span>
               <button
-                className={`name link-name${getAnimation(p.exerciseId) ? '' : ' no-thumb'}`}
+                className={`name link-name${hasFigure(p.exerciseId) ? '' : ' no-thumb'}`}
                 onClick={() => setDetail(p.exerciseId)}
                 aria-label={`${ex.name}: form details`}
               >

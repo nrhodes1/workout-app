@@ -1,12 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const dbFrontRaise: ExerciseAnimation = {
+// Ported from `fraise` in the reference implementation (SPECS).
+export const dbFrontRaise: SideAnimation = {
   id: 'db-front-raise',
-  pin: { joint: 'ankle' },
-  start: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: 90, forearm: 90 },
-  end: { thigh: 88, shin: 92, torso: -92, neck: -90, upperArm: 4, forearm: -2 },
-  held: { kind: 'dumbbell' },
+  pin: { joint: 'ankle', at: [88, 244] },
+  start: { thigh: 88, shin: 92, torso: -91, neck: -88, upperArm: 92, forearm: 92 },
+  end: { thigh: 88, shin: 92, torso: -91, neck: -88, upperArm: -6, forearm: -6 },
+  held: { type: 'plate', r: 13, off: [5, 3] },
   primary: ['frontDelts'],
-  secondary: ['chest', 'sideDelts'],
-  alt: 'Dumbbell front raise: with straight arms, raise the dumbbells in front of you to eye level, then lower slowly.',
+  secondary: ['chest'],
+  timing: [500, 1100, 400, 1700],
+  view: { s: 0.997, tx: 69.1, ty: 0.9, ground: true },
+  alt: 'Dumbbell front raise: raise the dumbbells in front of you to eye level with nearly straight arms, then lower with control.',
 };

@@ -1,9 +1,9 @@
 import { ExerciseFigure } from './ExerciseFigure';
-import { getAnimation } from './exercises';
+import { hasFigure } from './model';
 
 /** Start and end poses side by side, labeled, for form review. */
 export function ExercisePosePair({ exerciseId }: { exerciseId: string }) {
-  if (!getAnimation(exerciseId)) return null;
+  if (!hasFigure(exerciseId)) return null;
   return (
     <div className="fig-pair">
       <figure>

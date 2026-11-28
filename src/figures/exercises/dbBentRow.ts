@@ -1,13 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const dbBentRow: ExerciseAnimation = {
+// Ported from `row` in the reference implementation (SPECS).
+export const dbBentRow: SideAnimation = {
   id: 'db-bent-row',
-  pin: { joint: 'ankle' },
-  start: { thigh: 60, shin: 98, torso: -20, neck: -40, upperArm: 100, forearm: 100 },
-  end: { thigh: 60, shin: 98, torso: -20, neck: -40, upperArm: 185, forearm: 100 },
-  armInFront: true,
-  held: { kind: 'dumbbell' },
+  pin: { joint: 'ankle', at: [88, 244] },
+  start: { thigh: 78, shin: 92, torso: -24, neck: -40, upperArm: 92, forearm: 92 },
+  end: { thigh: 78, shin: 92, torso: -24, neck: -40, upperArm: 166, forearm: 98 },
+  held: { type: 'plate', r: 13, off: [5, 3] },
   primary: ['lats', 'upperBack'],
-  secondary: ['biceps', 'rearDelts', 'lowerBack'],
-  alt: 'Bent-over dumbbell row: hinge forward with a flat back, then pull your elbows back past your ribs and lower slowly.',
+  secondary: ['biceps', 'rearDelts'],
+  timing: [500, 1100, 400, 1500],
+  view: { s: 1, tx: 70.7, ty: -25.9, ground: true },
+  alt: 'Bent-over dumbbell row: hinge forward with a flat back, pull your elbows past your ribs, then lower the dumbbells.',
 };

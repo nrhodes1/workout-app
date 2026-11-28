@@ -1,249 +1,232 @@
+/** The spec's automated checks for illustrated figures, sampling 21 frames. Pure; run by `npm run check:figures`. */
 import { EXERCISE_BY_ID } from '../data/exercises';
 import { ANIMATIONS } from './exercises';
-import {
-  GROUND_Y,
-  HAND_R,
-  SAFE,
-  SEG,
-  frameAt,
-  framePoints,
-  getLayout,
-  pinTarget,
-  propPoints,
-  sampleFrames,
-  solve,
-  viaAngles,
-} from './skeleton';
-import {
-  FRONT,
-  frontPinTarget,
-  frontPoints,
-  frontPropPoints,
-  getFrontLayout,
-  sampleFrontFrames,
-  viaList,
-} from './frontSkeleton';
-import { isFront, type Angles, type AnyAnimation, type ExerciseAnimation, type FrontAnimation, type FrontPose, type Pt, type Region } from './types';
+import { CX, frontFrame, frontJoints, heldHands } from './frontScene';
+import { flatten } from './nodes';
+import { FAR_OFFSET, barPoints, shoePoints, sideFrame } from './sideScene';
+import { GROUND_Y, SAFE, SEG, solve, solveRaw } from './skeleton';
+import { ease } from './timeline';
+import type { Angles, ExerciseAnimation, FrontAnimation, Pt, SideAnimation } from './types';
 
 const SAMPLES = 21;
+const IK_REACH = 71.9;
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const near = (a: Pt, b: Pt, tolerance = 0.5) => Math.abs(a[0] - b[0]) <= tolerance && Math.abs(a[1] - b[1]) <= tolerance;
+/** Sampled evenly in time, so the frames are the eased ones the animation actually shows. */
+const samples = () => Array.from({ length: SAMPLES }, (_, i) => ease(i / (SAMPLES - 1)));
 
-/** Spec §Validation for one exercise, either kind of figure. Returns human-readable failures. */
-export function checkAnimation(anim: AnyAnimation, plannerIds: Set<string>): string[] {
-  return isFront(anim) ? checkFront(anim, plannerIds) : checkSide(anim, plannerIds);
+interface Disc {
+  at: Pt;
+  r: number;
+}
+const disc = (at: Pt, r = 0): Disc => ({ at, r });
+
+/** Points on the drawn shoe. Its path mixes lines and curves, so control points are not on the outline. */
+function shoeOutline(ankle: Pt, deg: number): Pt[] {
+  const P = shoePoints(ankle, deg);
+  const curve = (a: Pt, c: Pt, b: Pt): Pt[] =>
+    [0, 0.25, 0.5, 0.75, 1].map((t) => [
+      (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0],
+      (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1],
+    ]);
+  return [...curve(P[1], P[2], P[3]), P[4], ...curve(P[5], P[6], P[7]), ...curve(P[7], P[8], P[9]), ...curve(P[10], P[11], P[12]), P[0]];
 }
 
-/** Regions that read correctly only from the front, or only from behind. Both views show deltoids' sides, calves and forearms. */
-const FRONT_ONLY: Region[] = ['chest', 'abs', 'quads', 'biceps', 'frontDelts'];
-const REAR_ONLY: Region[] = ['glutes', 'hamstrings', 'lowerBack', 'rearDelts', 'lats', 'triceps', 'upperBack'];
-
-function flatten(p: FrontPose): Record<string, number> {
-  return {
-    torso: p.torso,
-    neck: p.neck,
-    'armL.upperArm': p.armL.upperArm,
-    'armL.forearm': p.armL.forearm,
-    'armR.upperArm': p.armR.upperArm,
-    'armR.forearm': p.armR.forearm,
-    'legL.thigh': p.legL.thigh,
-    'legL.shin': p.legL.shin,
-    'legR.thigh': p.legR.thigh,
-    'legR.shin': p.legR.shin,
-  };
-}
-
-function checkFront(anim: FrontAnimation, plannerIds: Set<string>): string[] {
-  const errors: string[] = [];
-  const fail = (msg: string) => errors.push(`${anim.id}: ${msg}`);
-  const { scale } = getFrontLayout(anim);
-  const frames = sampleFrontFrames(anim, SAMPLES);
-
-  if (scale < 0.7) fail(`fit scale ${scale} is too small: a pose or in-between frame leaves the canvas or the floor`);
-
-  // 1. Segment lengths stay constant (at the exercise's fit scale).
-  const want = (len: number) => len * scale;
-  frames.forEach((f, i) => {
-    const p = f.pts;
-    const checks: [string, Pt, Pt, number][] = [
-      ['thighL', p.hipL, p.kneeL, want(SEG.thigh)],
-      ['thighR', p.hipR, p.kneeR, want(SEG.thigh)],
-      ['shinL', p.kneeL, p.ankleL, want(SEG.shin)],
-      ['shinR', p.kneeR, p.ankleR, want(SEG.shin)],
-      ['upperArmL', p.shoulderL, p.elbowL, want(SEG.upperArm)],
-      ['upperArmR', p.shoulderR, p.elbowR, want(SEG.upperArm)],
-      ['forearmL', p.elbowL, p.handL, want(SEG.forearm)],
-      ['forearmR', p.elbowR, p.handR, want(SEG.forearm)],
-      ['shoulders', p.shoulderL, p.shoulderR, want(FRONT.shoulderHalf * 2)],
-      ['hips', p.hipL, p.hipR, want(FRONT.hipHalf * 2)],
+/** Body and held-weight extents of one frame, in figure space (before the fit transform). */
+export function extents(anim: ExerciseAnimation, e: number): Disc[] {
+  if (anim.front) {
+    const j = frontJoints(anim, e);
+    const out = [
+      disc(j.hip, 22), disc(j.shoulder, 6), disc(j.head, 12), disc(j.shoulderL, 8), disc(j.shoulderR, 8),
+      disc(j.kneeL, 6), disc(j.kneeR, 6), disc(j.elbowL, 5), disc(j.elbowR, 5), disc(j.handL, 5.4), disc(j.handR, 5.4),
     ];
-    for (const [name, a, b, w] of checks) {
-      const d = Math.abs(dist(a, b) - w);
-      if (d > 0.01) fail(`${name} length off by ${d.toFixed(3)} at frame ${i}`);
+    // Shoes: the rounded rectangles under the ankles.
+    for (const [a, x] of [[j.ankleL, -10], [j.ankleR, -5]] as const) {
+      const top = a[1] - 1;
+      const bottom = top + 9 + j.pose.lift;
+      out.push(disc([a[0] + x, top]), disc([a[0] + x + 15, bottom]));
     }
-  });
-
-  // 2 + 3. Inside the safe area, nothing below the ground line.
-  const flagged = new Set<string>();
-  frames.forEach((f, i) => {
-    for (const q of frontPoints(anim, f)) {
-      if (q.x - q.r < SAFE.x0 || q.x + q.r > SAFE.x1 || q.y - q.r < SAFE.y0 || q.y + q.r > SAFE.y1) {
-        if (!flagged.has('safe')) fail(`outside safe area at frame ${i} (${q.x.toFixed(1)}, ${q.y.toFixed(1)}, r${q.r})`);
-        flagged.add('safe');
-      }
-      if (q.y + q.r > GROUND_Y + 0.5) {
-        if (!flagged.has('ground')) fail(`below the ground line at frame ${i} (bottom ${(q.y + q.r).toFixed(1)})`);
-        flagged.add('ground');
-      }
+    for (const hand of heldHands(anim, j)) out.push(disc(hand, 13));
+    if (anim.held === 'vert') {
+      const c: Pt = [(j.handL[0] + j.handR[0]) / 2, (j.handL[1] + j.handR[1]) / 2];
+      out.push(disc([c[0] - 10, c[1] - 10]), disc([c[0] + 10, c[1] + 22]));
     }
-  });
-  for (const prop of frontPropPoints(anim)) {
-    const [top] = prop.pts;
-    if (top[0] < SAFE.x0 || top[0] > SAFE.x1) fail(`${prop.kind} outside safe area`);
-  }
-  const target = frontPinTarget(anim);
-  frames.forEach((f, i) => {
-    const p = f.pts[target.joint];
-    if (Math.abs(p[0] - target.at[0]) > 0.5 || Math.abs(p[1] - target.at[1]) > 0.5) fail(`pinned ${target.joint} drifted at frame ${i}`);
-  });
-
-  // 5. Interpolation never needs to cross 180°.
-  const poses = [anim.start, ...viaList(anim), anim.end];
-  for (let k = 0; k + 1 < poses.length; k++) {
-    const a = flatten(poses[k]);
-    const b = flatten(poses[k + 1]);
-    for (const key of Object.keys(a)) {
-      const d = Math.abs(b[key] - a[key]);
-      if (d >= 180) fail(`${key} swings ${d.toFixed(0)}° (add a via pose)`);
+    if (anim.grip !== undefined) {
+      const y = anim.barY ?? 0;
+      out.push(disc([CX - anim.grip - 34, y], 2.5), disc([CX + anim.grip + 34, y], 2.5));
     }
+    return out;
   }
 
-  // 6. Muscle tints sit on the side of the body this view shows.
-  const wrong = anim.view === 'front' ? REAR_ONLY : FRONT_ONLY;
-  for (const r of [...anim.primary, ...(anim.secondary ?? [])]) {
-    if (wrong.includes(r)) fail(`${r} is not visible from the ${anim.view}`);
-  }
-
-  // 7. Metadata.
-  if (!anim.alt.trim()) fail('empty alt text');
-  if (anim.primary.length < 1) fail('no primary muscle region');
-  if (!plannerIds.has(anim.id)) fail('id is not in the planner exercise list');
-  return errors;
-}
-
-/** Spec §Validation, checks 1–5 and 7 for one side-view exercise. */
-function checkSide(anim: ExerciseAnimation, plannerIds: Set<string>): string[] {
-  const errors: string[] = [];
-  const fail = (msg: string) => errors.push(`${anim.id}: ${msg}`);
-  const { scale } = getLayout(anim);
-  const frames = sampleFrames(anim, SAMPLES);
-
-  // Auto-fit is for tall poses (about 0.8x). A much smaller scale means a pose that dips below the floor or off the canvas.
-  if (scale < 0.7) fail(`fit scale ${scale} is too small: a pose or in-between frame leaves the canvas or the floor`);
-
-  // 1. Segment lengths stay constant (at the exercise's fit scale).
-  const lengths: [string, (f: (typeof frames)[number]) => number, number][] = [
-    ['thigh', (f) => dist(f.pts.hip, f.pts.knee), SEG.thigh],
-    ['shin', (f) => dist(f.pts.knee, f.pts.ankle), SEG.shin],
-    ['torso', (f) => dist(f.pts.hip, f.pts.shoulder), SEG.torso],
-    ['neck', (f) => dist(f.pts.shoulder, f.pts.head), SEG.neck],
-    ['upperArm', (f) => dist(f.pts.shoulder, f.pts.elbow), SEG.upperArm],
-    ['forearm', (f) => dist(f.pts.elbow, f.pts.hand), SEG.forearm],
-    ['foot', (f) => dist(f.pts.heel, f.pts.toe), SEG.halfFoot * 2],
+  const s = solve(anim, e);
+  const P = s.joints;
+  const out = [
+    disc(P.hip, 9), disc(P.knee, 6), disc(P.ankle, 4), disc(P.shoulder, 7), disc(P.head, 10.4),
+    disc(P.elbow, 4), disc(P.hand, anim.hand === 'flat' ? 3.4 : 4.7),
+    ...shoeOutline(P.ankle, s.foot).map((p) => disc(p)),
   ];
-  frames.forEach((f, i) => {
-    for (const [name, len, base] of lengths) {
-      const d = Math.abs(len(f) - base * scale);
-      if (d > 0.01) fail(`${name} length off by ${d.toFixed(3)} at frame ${i}`);
-    }
-  });
-
-  // 2 + 3. Inside the safe area, nothing below the ground line.
-  const flagged = new Set<string>();
-  frames.forEach((f, i) => {
-    for (const q of framePoints(anim, f, scale)) {
-      if (q.x - q.r < SAFE.x0 || q.x + q.r > SAFE.x1 || q.y - q.r < SAFE.y0 || q.y + q.r > SAFE.y1) {
-        if (!flagged.has('safe')) fail(`outside safe area at frame ${i} (${q.x.toFixed(1)}, ${q.y.toFixed(1)}, r${q.r})`);
-        flagged.add('safe');
-      }
-      if (q.y + q.r > GROUND_Y + 0.5) {
-        if (!flagged.has('ground')) fail(`below the ground line at frame ${i} (bottom ${(q.y + q.r).toFixed(1)})`);
-        flagged.add('ground');
-      }
-    }
-  });
-  for (const prop of propPoints(anim)) {
-    for (const [x, y] of prop.pts) {
-      if (x < SAFE.x0 || x > SAFE.x1 || y < SAFE.y0 || y > SAFE.y1) fail(`${prop.kind} outside safe area`);
-    }
+  if (s.far) {
+    // Far-side limbs are drawn offset up and back.
+    const drawn = (p: Pt): Pt => [p[0] + FAR_OFFSET[0], p[1] + FAR_OFFSET[1]];
+    out.push(disc(drawn(s.far.knee), 6), disc(drawn(s.far.ankle), 4), ...shoeOutline(s.far.ankle, s.far.foot).map((p) => disc(drawn(p))));
   }
-  const target = pinTarget(anim);
-  frames.forEach((f, i) => {
-    const p = f.pts[target.joint];
-    if (Math.abs(p[0] - target.at[0]) > 0.5 || Math.abs(p[1] - target.at[1]) > 0.5) fail(`pinned ${target.joint} drifted at frame ${i}`);
-  });
-
-  // 4. Floor exercises: hands and toes both on the ground at the start and end poses.
-  if (anim.pin.joint === 'hand' && anim.pin.at[1] > 200) {
-    for (const [label, f] of [['start', frameAt(anim, 0)], ['end', frameAt(anim, 1)]] as const) {
-      const handBottom = f.pts.hand[1] + HAND_R;
-      const toeBottom = f.pts.toe[1] + 4;
-      if (Math.abs(handBottom - GROUND_Y) > 1.5) fail(`hand ${(handBottom - GROUND_Y).toFixed(1)} off the ground at ${label}`);
-      if (!anim.freeFoot && Math.abs(toeBottom - GROUND_Y) > 1.5) fail(`toe ${(toeBottom - GROUND_Y).toFixed(1)} off the ground at ${label}`);
-    }
+  if (anim.held?.type === 'plate') {
+    const { r, off } = anim.held;
+    out.push(disc(P.hand, r), disc([P.hand[0] - off[0], P.hand[1] - off[1]], r));
   }
-
-  // 5. Interpolation never needs to cross 180°.
-  const keys = ['thigh', 'shin', 'torso', 'neck', 'upperArm', 'forearm'] as const;
-  const chain = [anim.start, ...viaAngles(anim), anim.end];
-  const legs: [Angles, Angles][] = chain.slice(1).map((p, i) => [chain[i], p]);
-  for (const [a, b] of legs) {
-    for (const k of [...keys, 'foot'] as const) {
-      const d = Math.abs((b[k] ?? 0) - (a[k] ?? 0));
-      if (d >= 180) fail(`${k} swings ${d.toFixed(0)}° (add a via pose)`);
-    }
+  if (anim.held?.type === 'vert') {
+    const x = P.hand[0] + 2;
+    out.push(disc([x - 10, P.hand[1] - 8]), disc([x + 10, P.hand[1] + 33]));
   }
+  if (anim.props?.includes('pullUpBar')) {
+    const bar = barPoints(anim.pin.at);
+    out.push(disc(bar.near, 2.25), disc(bar.far, 2.25));
+  }
+  return out;
+}
 
-  // 7. Metadata.
-  if (!anim.alt.trim()) fail('empty alt text');
-  if (anim.primary.length < 1) fail('no primary muscle region');
-  if (!plannerIds.has(anim.id)) fail('id is not in the planner exercise list');
+/** The tree shape, which must not change between frames or attribute patching would hit the wrong elements. */
+function shape(anim: ExerciseAnimation, e: number): string {
+  const nodes = anim.front ? frontFrame(anim, e, 'check') : sideFrame(anim, e, 'check');
+  return flatten(nodes).map((n) => n.tag).join(',');
+}
+
+function checkLengths(anim: ExerciseAnimation, e: number): string[] {
+  const pairs: [string, Pt, Pt, number][] = [];
+  if (anim.front) {
+    const j = frontJoints(anim, e);
+    for (const [side, hip, knee, ankle, shoulder, elbow, hand] of [
+      ['L', j.hipL, j.kneeL, j.ankleL, j.shoulderL, j.elbowL, j.handL],
+      ['R', j.hipR, j.kneeR, j.ankleR, j.shoulderR, j.elbowR, j.handR],
+    ] as const) {
+      pairs.push(
+        [`thigh${side}`, hip, knee, SEG.thigh],
+        [`shin${side}`, knee, ankle, SEG.shin],
+        [`upperArm${side}`, shoulder, elbow, SEG.upperArm],
+        [`forearm${side}`, elbow, hand, SEG.forearm],
+      );
+    }
+    // The front-view torso is foreshortened on purpose (`scale`), so it is held to that length.
+    pairs.push(['torso', j.hip, j.shoulder, SEG.torso * j.pose.scale]);
+  } else {
+    const P = solve(anim, e).joints;
+    pairs.push(
+      ['thigh', P.hip, P.knee, SEG.thigh],
+      ['shin', P.knee, P.ankle, SEG.shin],
+      ['torso', P.hip, P.shoulder, SEG.torso],
+      ['neck', P.shoulder, P.head, SEG.neck],
+      ['upperArm', P.shoulder, P.elbow, SEG.upperArm],
+      ['forearm', P.elbow, P.hand, SEG.forearm],
+    );
+  }
+  return pairs.filter(([, a, b, want]) => Math.abs(dist(a, b) - want) > 0.01).map(([name]) => `${name} length changed`);
+}
+
+/** Pins, planted feet, bar grips and floor contact. */
+function checkContacts(anim: ExerciseAnimation, e: number): string[] {
+  const errors: string[] = [];
+  if (anim.front) {
+    const j = frontJoints(anim, e);
+    if (anim.hang === undefined) {
+      if (!near(j.ankleL, j.feet[0]) || !near(j.ankleR, j.feet[1])) errors.push('a planted foot left its spot (leg out of reach)');
+    }
+    if (j.grips && (!near(j.handL, j.grips[0]) || !near(j.handR, j.grips[1]))) errors.push('a hand left the bar');
+    return errors;
+  }
+  const s = solve(anim, e);
+  if (!near(s.joints[anim.pin.joint], s.anchor) && !(anim.ik && anim.pin.joint === 'hand')) errors.push(`pinned ${anim.pin.joint} drifted`);
+  if (anim.ik) {
+    // Push-up: toe and hands stay on the floor, and the IK reach clamp never engages.
+    if (dist(s.joints.shoulder, anim.ik.hand) >= IK_REACH) errors.push('shoulder is out of the arm’s reach');
+    const toe = Math.max(...shoePoints(s.joints.ankle, s.foot).map((p) => p[1]));
+    const hand = s.joints.hand[1] + 3.4;
+    if (Math.abs(toe - GROUND_Y) > 1.5) errors.push(`toe is ${(toe - GROUND_Y).toFixed(1)} off the ground`);
+    if (Math.abs(hand - GROUND_Y) > 1.5) errors.push(`hand is ${(hand - GROUND_Y).toFixed(1)} off the ground`);
+  }
   return errors;
 }
 
-/** Spec §Animation data format: the approved deadlift prototype locks the solver math. */
-export const DEADLIFT_GOLDEN: { start: Angles; end: Angles } = {
-  start: { thigh: 16.3, shin: 106.1, torso: -6.3, neck: -33.7, upperArm: 99.5, forearm: 99.5 },
-  end: { thigh: 89.1, shin: 92.8, torso: -93.05, neck: -84.3, upperArm: 80.3, forearm: 80.3 },
-};
-
-export function checkGolden(): string[] {
+/** Near weights draw over the fist; the goblet dumbbell draws under the arm. */
+function checkLayers(anim: ExerciseAnimation): string[] {
+  const nodes = flatten(anim.front ? frontFrame(anim, 0, 'check') : sideFrame(anim, 0, 'check'));
+  const first = (part: string) => nodes.findIndex((n) => n.part === part);
+  const last = (part: string) => nodes.map((n) => n.part).lastIndexOf(part);
   const errors: string[] = [];
-  const pinAt = (a: Angles): Record<'hip' | 'hand', Pt> => {
-    const s = solve(a);
-    const dx = 88 - s.ankle[0];
-    const dy = 244 - s.ankle[1];
-    return { hip: [s.hip[0] + dx, s.hip[1] + dy], hand: [s.hand[0] + dx, s.hand[1] + dy] };
-  };
-  const expect = (label: string, got: Pt, want: Pt) => {
-    if (Math.abs(got[0] - want[0]) > 0.5 || Math.abs(got[1] - want[1]) > 0.5) {
-      errors.push(`golden ${label}: got (${got[0].toFixed(1)}, ${got[1].toFixed(1)}), want (${want[0]}, ${want[1]})`);
-    }
-  };
-  const s = pinAt(DEADLIFT_GOLDEN.start);
-  const e = pinAt(DEADLIFT_GOLDEN.end);
-  expect('start hip', s.hip, [41.7, 165.9]);
-  expect('start hand', s.hand, [103.5, 228.8]);
-  expect('end hip', e.hip, [90.0, 116.1]);
-  expect('end hand', e.hand, [98.3, 113.2]);
+  if (anim.held && anim.held !== 'vert' && !(typeof anim.held === 'object' && anim.held.type === 'vert')) {
+    if (first('plate') < 0 || first('plate') < Math.max(last('fist'), last('finger'))) errors.push('the near weight must draw over the fist');
+  }
+  const goblet = anim.held === 'vert' || (typeof anim.held === 'object' && anim.held.type === 'vert');
+  if (goblet && (first('vert') < 0 || last('vert') > first('arm'))) errors.push('the goblet dumbbell must draw under the arm');
   return errors;
+}
+
+const ANGLE_KEYS: (keyof Angles)[] = ['thigh', 'shin', 'torso', 'neck', 'upperArm', 'forearm'];
+
+/** Angles interpolate as plain numbers, so no step may cross 180°. */
+function checkSwings(anim: SideAnimation | FrontAnimation): string[] {
+  const swings: [string, number][] = [];
+  if (anim.front) {
+    swings.push(
+      ['lean', anim.end.lean - anim.start.lean],
+      ['upper arm', anim.end.arm[0] - anim.start.arm[0]],
+      ['forearm', anim.end.arm[1] - anim.start.arm[1]],
+    );
+  } else {
+    const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
+    for (let i = 1; i < poses.length; i++) for (const k of ANGLE_KEYS) swings.push([k, poses[i][k] - poses[i - 1][k]]);
+  }
+  return swings.filter(([, d]) => Math.abs(d) >= 180).map(([k, d]) => `${k} swings ${Math.abs(d).toFixed(0)}° (add a via pose)`);
+}
+
+export function checkAnimation(anim: ExerciseAnimation, plannerIds: Set<string>): string[] {
+  const errors = new Set<string>();
+  const baseShape = shape(anim, 0);
+  const { s, tx, ty, ground } = anim.view;
+
+  for (const e of samples()) {
+    for (const msg of [...checkLengths(anim, e), ...checkContacts(anim, e)]) errors.add(msg);
+    if (shape(anim, e) !== baseShape) errors.add('the element tree changes shape between frames');
+    for (const { at, r } of extents(anim, e)) {
+      const x = tx + at[0] * s;
+      const y = ty + at[1] * s;
+      const rr = r * s;
+      if (x - rr < SAFE.x0 || x + rr > SAFE.x1 || y - rr < SAFE.y0 || y + rr > SAFE.y1) {
+        errors.add(`outside the safe area near (${x.toFixed(0)}, ${y.toFixed(0)}) after the fit transform`);
+      }
+      // The ground line lives inside the fit group, so it is checked in figure space. Hanging figures have none.
+      if (ground && at[1] + r > GROUND_Y + 0.5) errors.add(`goes below the ground line (bottom ${(at[1] + r).toFixed(1)})`);
+    }
+  }
+
+  for (const msg of [...checkLayers(anim), ...checkSwings(anim)]) errors.add(msg);
+  if (!anim.alt.trim()) errors.add('empty alt text');
+  if (anim.primary.length < 1) errors.add('no primary muscle region');
+  if (!plannerIds.has(anim.id)) errors.add('id is not in the planner exercise list');
+  return [...errors].map((msg) => `${anim.id}: ${msg}`);
+}
+
+/** The approved deadlift prototype locks the solver math. */
+export function checkGolden(): string[] {
+  const poses: [string, Angles, Pt, Pt][] = [
+    ['start', { thigh: 16.3, shin: 106.1, torso: -6.3, neck: -33.7, upperArm: 99.5, forearm: 99.5 }, [41.7, 165.9], [103.5, 228.8]],
+    ['end', { thigh: 89.1, shin: 92.8, torso: -93.05, neck: -84.3, upperArm: 80.3, forearm: 80.3 }, [90.0, 116.1], [98.3, 113.2]],
+  ];
+  return poses.flatMap(([label, angles, wantHip, wantHand]) => {
+    const raw = solveRaw(angles);
+    const shift = (p: Pt): Pt => [p[0] + 88 - raw.ankle[0], p[1] + 244 - raw.ankle[1]];
+    const out: string[] = [];
+    if (!near(shift(raw.hip), wantHip)) out.push(`golden ${label} hip: got ${shift(raw.hip)}`);
+    if (!near(shift(raw.hand), wantHand)) out.push(`golden ${label} hand: got ${shift(raw.hand)}`);
+    return out;
+  });
 }
 
 export function checkAll(): string[] {
   const ids = new Set(Object.keys(EXERCISE_BY_ID));
   const seen = new Set<string>();
-  const errors = [...checkGolden()];
+  const errors = checkGolden();
   for (const anim of ANIMATIONS) {
-    if (seen.has(anim.id)) errors.push(`${anim.id}: duplicate animation entry`);
+    if (seen.has(anim.id)) errors.push(`${anim.id}: duplicate figure`);
     seen.add(anim.id);
     errors.push(...checkAnimation(anim, ids));
   }

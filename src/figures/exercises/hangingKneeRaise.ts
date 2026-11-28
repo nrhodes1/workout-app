@@ -1,12 +1,16 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const hangingKneeRaise: ExerciseAnimation = {
+// Ported from `hknee` in the reference implementation (SPECS).
+export const hangingKneeRaise: SideAnimation = {
   id: 'hanging-knee-raise',
-  pin: { joint: 'hand', at: [190, 28] },
-  start: { thigh: 92, shin: 95, torso: -92, neck: -88, upperArm: -85, forearm: -85, foot: 60 },
-  end: { thigh: 10, shin: 105, torso: -100, neck: -85, upperArm: -85, forearm: -85, foot: 40 },
-  props: [{ kind: 'pullUpBar', at: [190, 28] }],
+  pin: { joint: 'hand', at: [0, 0] },
+  foot: 100,
+  start: { thigh: 84, shin: 92, torso: -93, neck: -82, upperArm: -97, forearm: -97 },
+  end: { thigh: 10, shin: 98, torso: -100, neck: -80, upperArm: -97, forearm: -97 },
+  props: ['pullUpBar'],
   primary: ['abs'],
   secondary: ['forearms'],
-  alt: 'Hanging knee raise: hang from the bar and raise your knees toward your chest without swinging, then lower slowly.',
+  timing: [400, 1100, 500, 1500],
+  view: { s: 0.725, tx: 157.7, ty: 51.2, ground: false }, // 0.3 above the reference, so the toes clear the safe area
+  alt: 'Hanging knee raise: hang from the bar, bring your knees up toward your chest without swinging, then lower slowly.',
 };

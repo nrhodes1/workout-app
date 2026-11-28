@@ -1,13 +1,15 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-export const dbGobletSquat: ExerciseAnimation = {
+// Ported from `goblet` in the reference implementation (SPECS).
+export const dbGobletSquat: SideAnimation = {
   id: 'db-goblet-squat',
-  pin: { joint: 'ankle' },
-  start: { thigh: 86, shin: 94, torso: -92, neck: -90, upperArm: 75, forearm: -70 },
-  end: { thigh: 12, shin: 105, torso: -55, neck: -68, upperArm: 95, forearm: -60 },
-  held: { kind: 'dumbbell' },
-  timing: { holdStart: 500, toEnd: 1900, holdEnd: 600, toStart: 1500 }, // descends first, so lowering takes the longer move
+  pin: { joint: 'ankle', at: [88, 244] },
+  start: { thigh: 88, shin: 92, torso: -91, neck: -86, upperArm: 86, forearm: -62 },
+  end: { thigh: 10, shin: 105, torso: -52, neck: -74, upperArm: 86, forearm: -62 },
+  held: { type: 'vert' },
   primary: ['quads', 'glutes'],
-  secondary: ['hamstrings', 'abs', 'lowerBack'],
-  alt: 'Goblet squat: hold one dumbbell at your chest, sit down between your hips with your chest tall, then drive back up.',
+  secondary: ['hamstrings', 'abs'],
+  timing: [600, 1800, 500, 1200],
+  view: { s: 0.997, tx: 106.2, ty: 0.9, ground: true },
+  alt: 'Goblet squat: hold the dumbbell at your chest, sit down between your hips with your chest tall, then stand back up.',
 };

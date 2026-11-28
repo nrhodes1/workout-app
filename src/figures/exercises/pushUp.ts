@@ -1,14 +1,17 @@
-import type { ExerciseAnimation } from '../types';
+import type { SideAnimation } from '../types';
 
-// Body is a rigid line pivoting on the toes; the incline at each pose is solved so toes and hands
-// both touch the ground line (see the floor-exercise check).
-export const pushUp: ExerciseAnimation = {
+// Ported from `pushup` in the reference implementation (SPECS). The hands stay planted: the arms are solved by IK.
+export const pushUp: SideAnimation = {
   id: 'pushup',
-  pin: { joint: 'hand', at: [190, 244] },
-  start: { thigh: 172.8, shin: 172.8, torso: -7.2, neck: 0.8, upperArm: 172, forearm: 90, foot: 60 },
-  via: { thigh: 166.1, shin: 166.1, torso: -13.9, neck: -5.9, upperArm: 132, forearm: 90, foot: 60 },
-  end: { thigh: 163.3, shin: 163.3, torso: -16.7, neck: -8.7, upperArm: 92, forearm: 90, foot: 60 },
-  primary: ['chest', 'triceps'],
-  secondary: ['frontDelts', 'abs'],
-  alt: 'Push-up: body in one straight line, lower your chest toward the floor with elbows tucked, then press back up.',
+  pin: { joint: 'ankle', at: [60, 230.2] },
+  foot: 62,
+  hand: 'flat',
+  ik: { hand: [254.4, 246.4], side: 1 },
+  start: { thigh: 164.1, shin: 164.1, torso: -15.9, neck: -14, upperArm: 90, forearm: 90 },
+  end: { thigh: 175, shin: 175, torso: -5, neck: -8, upperArm: 90, forearm: 90 },
+  primary: ['chest', 'triceps', 'frontDelts'],
+  secondary: ['abs'],
+  timing: [500, 1100, 400, 1300],
+  view: { s: 1, tx: 22, ty: -69.6, ground: true, shadow: true },
+  alt: 'Push-up: with your body in one straight line, lower your chest toward the floor, then press back up.',
 };

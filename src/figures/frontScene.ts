@@ -1,215 +1,295 @@
-import { BODY, PROP, SOFT, SURFACE, circle, heldPrims, line, type Prim } from './scene';
-import { FRONT, frontHeldHands, frontPropPoints } from './frontSkeleton';
-import { HAND_R, HEAD_R, SEG, STROKE } from './skeleton';
-import type { FrontAnimation, FrontFrame, FrontJoint, Pt, Region } from './types';
-
-
-const rad = (d: number) => (d * Math.PI) / 180;
-const dir = (deg: number): Pt => [Math.cos(rad(deg)), Math.sin(rad(deg))];
-type Side = 'L' | 'R';
-const SIDES: Side[] = ['L', 'R'];
-
-const joint = (name: string, side: Side) => `${name}${side}` as FrontJoint;
-const seg = (a: FrontJoint, b: FrontJoint) => (f: FrontFrame) => [...f.pts[a], ...f.pts[b]];
-
-/** Unit vectors along the torso (hip → shoulders) and across it (toward the figure's screen-right). */
-function axes(f: FrontFrame): { t: Pt; p: Pt; len: number } {
-  const t = dir(f.pose.torso);
-  return { t, p: [-t[1], t[0]], len: SEG.torso * f.pose.torsoLen };
-}
-
-function onSide(anim: FrontAnimation, side: Side): boolean {
-  return (anim.activeSide ?? 'both') === 'both' || anim.activeSide === side;
-}
-
 /**
- * Muscle tint shapes in the frontal plane. There is no depth offset here; which regions make sense
- * depends on the view, and the checks reject a front-only region on a rear view and the reverse.
+ * Front and back views (`shapesF` and `frameF` in SPECS/today-view.html, which has the newest engine:
+ * the body map's shoulder drop, short neck and mitten hands, and the trap fix).
  */
-function regionPrims(region: Region, secondary: boolean, anim: FrontAnimation): Prim[] {
-  const opacity = secondary ? 0.45 : 1;
-  const k = (s: string) => `${secondary ? 'sec' : 'pri'}-${region}${s}`;
-  const style = (w: number) => ({ stroke: SOFT, strokeWidth: w, opacity });
-  const disc = () => ({ fill: SOFT, stroke: 'none', opacity });
-  const out: Prim[] = [];
-  const band = (key: string, at: number, half: number, w: number) =>
-    line(key, style(w), (f: FrontFrame) => {
-      const { t, p } = axes(f);
-      const c: Pt = [f.pts.shoulder[0] - t[0] * at, f.pts.shoulder[1] - t[1] * at];
-      return [c[0] - p[0] * half, c[1] - p[1] * half, c[0] + p[0] * half, c[1] + p[1] * half];
-    });
-  const spine = (key: string, from: number, to: number, w: number) =>
-    line(key, style(w), (f: FrontFrame) => {
-      const { t, len } = axes(f);
-      return [t[0] * len * from, t[1] * len * from, t[0] * len * to, t[1] * len * to].map((v, i) => v + f.pts.hip[i % 2]);
-    });
-  const along = (key: string, a: FrontJoint, b: FrontJoint, from: number, to: number, w: number) =>
-    line(key, style(w), (f: FrontFrame) => {
-      const p0 = f.pts[a];
-      const p1 = f.pts[b];
-      return [p0[0] + (p1[0] - p0[0]) * from, p0[1] + (p1[1] - p0[1]) * from, p0[0] + (p1[0] - p0[0]) * to, p0[1] + (p1[1] - p0[1]) * to];
-    });
+import { R, add, cap, circ, ell, f, limb, rrect, spline, twoLink, type Profile } from './geometry';
+import { el, type FigNode } from './nodes';
+import { BODY, PROP, SURFACE, clip, dot, groundLine, groundShadow, line, overlay, pulseAt, silhouette, weightBlock, weightFace, type Muscle } from './paint';
+import { FRONT_PROFILES } from './regions';
+import { SEG, lerp } from './skeleton';
+import type { FrontAnimation, FrontPose, Pt, Region } from './types';
 
-  switch (region) {
-    case 'sideDelts':
-    case 'frontDelts':
-    case 'rearDelts':
-      for (const s of SIDES) if (onSide(anim, s)) out.push(circle(k(s), 8, disc(), (f: FrontFrame) => [...f.pts[joint('shoulder', s)]]));
-      break;
-    case 'chest':
-      out.push(band(k(''), anim.partial ? 0 : 11, 16, 14));
-      break;
-    case 'upperBack':
-      out.push(band(k(''), anim.partial ? 0 : 9, 18, 14));
-      break;
-    case 'lats':
-      for (const sign of [-1, 1]) {
-        out.push(
-          line(k(sign < 0 ? 'L' : 'R'), style(9), (f: FrontFrame) => {
-            const { t, p, len } = axes(f);
-            const o: Pt = [p[0] * 13 * sign, p[1] * 13 * sign];
-            return [
-              f.pts.hip[0] + t[0] * len * 0.3 + o[0],
-              f.pts.hip[1] + t[1] * len * 0.3 + o[1],
-              f.pts.hip[0] + t[0] * len * 0.8 + o[0],
-              f.pts.hip[1] + t[1] * len * 0.8 + o[1],
-            ];
-          }),
-        );
-      }
-      break;
-    case 'lowerBack':
-      out.push(spine(k(''), 0, 0.45, 13));
-      break;
-    case 'abs':
-      out.push(spine(k(''), 0.05, 0.5, 16));
-      break;
-    case 'glutes':
-      for (const s of SIDES) out.push(circle(k(s), 9, disc(), (f: FrontFrame) => [...f.pts[joint('hip', s)]]));
-      break;
-    case 'quads':
-      for (const s of SIDES) out.push(along(k(s), joint('hip', s), joint('knee', s), 0.1, 0.9, 12));
-      break;
-    case 'hamstrings':
-      for (const s of SIDES) out.push(along(k(s), joint('hip', s), joint('knee', s), 0, 0.88, 12));
-      break;
-    case 'calves':
-      for (const s of SIDES) out.push(along(k(s), joint('knee', s), joint('ankle', s), 0.1, 0.7, 12));
-      break;
-    case 'biceps':
-    case 'triceps':
-      for (const s of SIDES) if (onSide(anim, s)) out.push(along(k(s), joint('shoulder', s), joint('elbow', s), 0.15, 0.85, 9));
-      break;
-    case 'forearms':
-      for (const s of SIDES) if (onSide(anim, s)) out.push(along(k(s), joint('elbow', s), joint('hand', s), 0.1, 0.9, 9));
-      break;
-  }
-  return out;
-}
+export const CX = 190;
+export const ANKLE = 242;
+const HIP0 = ANKLE - (SEG.thigh + SEG.shin);
 
-/** Facing cue: two eyes from the front; a hair line across the top of the head from behind. */
-function faceCue(anim: FrontAnimation): Prim[] {
-  const frame = (f: FrontFrame) => {
-    const n = dir(f.pose.neck);
-    return { n, q: [-n[1], n[0]] as Pt, h: f.pts.head };
+export function lerpPose(anim: Pick<FrontAnimation, 'start' | 'end'>, e: number): Required<FrontPose> {
+  const { start: a, end: b } = anim;
+  const pt = (p: Pt, q: Pt): Pt => [lerp(p[0], q[0], e), lerp(p[1], q[1], e)];
+  return {
+    lean: lerp(a.lean, b.lean, e),
+    scale: lerp(a.scale, b.scale, e),
+    shrug: lerp(a.shrug, b.shrug, e),
+    pelvis: pt(a.pelvis, b.pelvis),
+    feet: pt(a.feet, b.feet),
+    arm: pt(a.arm, b.arm),
+    lift: lerp(a.lift ?? 0, b.lift ?? 0, e),
   };
-  if (anim.view === 'front') {
-    return [-1, 1].map((sign) =>
-      circle(`eye${sign < 0 ? 'L' : 'R'}`, 1.5, { fill: BODY, stroke: 'none' }, (f: FrontFrame) => {
-        const { n, q, h } = frame(f);
-        return [h[0] + q[0] * 4.3 * sign + n[0] * 0.5, h[1] + q[1] * 4.3 * sign + n[1] * 0.5];
-      }),
-    );
+}
+
+/** A limb whose front vector is just the perpendicular, for the symmetric front-view profiles. */
+function symLimb(p: Pt, q: Pt, prof: Profile, caps: [number, number]): string {
+  const dx = q[0] - p[0];
+  const dy = q[1] - p[1];
+  const l = Math.hypot(dx, dy) || 1;
+  return limb(p, q, [-dy / l, dx / l], prof, caps);
+}
+
+const strip = (p: Pt, q: Pt, w: number) => symLimb(p, q, [[0, w, w], [1, w, w]], [2, 2]);
+
+/** Of the two IK solutions, the one that bends outward. */
+function outwardIK(root: Pt, target: Pt, right: boolean, l1: number, l2: number): [Pt, Pt] {
+  const a = twoLink(root, target, l1, l2, 1);
+  const b = twoLink(root, target, l1, l2, -1);
+  const pick = (right ? a.joint[0] > b.joint[0] : a.joint[0] < b.joint[0]) ? a : b;
+  return [pick.joint, pick.tip];
+}
+
+/** Angle from straight down in the screen plane, positive = outward. */
+const outward = (deg: number, right: boolean): Pt => [(right ? 1 : -1) * Math.sin(deg * R), Math.cos(deg * R)];
+
+export function frontJoints(anim: FrontAnimation, e: number) {
+  const pose = lerpPose(anim, e);
+  const { lean, scale, shrug, pelvis, feet, arm, lift } = pose;
+  const u: Pt = [Math.sin(lean * R), -Math.cos(lean * R)]; // up the spine
+  const v: Pt = [Math.cos(lean * R), Math.sin(lean * R)]; // across it
+  const hip: Pt = [CX + pelvis[0], HIP0 + pelvis[1]];
+  const hipL: Pt = [hip[0] - 10, hip[1]];
+  const hipR: Pt = [hip[0] + 10, hip[1]];
+  const shoulder = add(hip, u, SEG.torso * scale);
+  const drop = anim.sdrop ?? 0;
+  const shoulderL = add(add(shoulder, v, -25), [0, -1], shrug - drop);
+  const shoulderR = add(add(shoulder, v, 25), [0, -1], shrug - drop);
+  const head: Pt = anim.head
+    ? [shoulder[0] + anim.head[0], shoulder[1] + anim.head[1] - shrug]
+    : add(add(shoulder, u, 24), [0, -1], shrug * 0.4);
+
+  const footTarget = (x: number): Pt => (anim.hang !== undefined ? [hip[0] + x, hip[1] + anim.hang] : [CX + x, ANKLE - lift]);
+  const targetL = footTarget(feet[0]);
+  const targetR = footTarget(feet[1]);
+  const [kneeL, ankleL] = outwardIK(hipL, targetL, false, SEG.thigh, SEG.shin);
+  const [kneeR, ankleR] = outwardIK(hipR, targetR, true, SEG.thigh, SEG.shin);
+
+  let elbowR = add(shoulderR, outward(arm[0], true), SEG.upperArm);
+  let handR = add(elbowR, outward(arm[1], true), SEG.forearm);
+  let elbowL = add(shoulderL, outward(arm[0], false), SEG.upperArm);
+  let handL = add(elbowL, outward(arm[1], false), SEG.forearm);
+  let grips: [Pt, Pt] | null = null;
+  if (anim.grip !== undefined) {
+    const barY = anim.barY ?? 0;
+    grips = [
+      [CX - anim.grip, barY],
+      [CX + anim.grip, barY],
+    ];
+    [elbowL, handL] = outwardIK(shoulderL, grips[0], false, SEG.upperArm, SEG.forearm);
+    [elbowR, handR] = outwardIK(shoulderR, grips[1], true, SEG.upperArm, SEG.forearm);
   }
-  return [
-    line('hair', { stroke: BODY, strokeWidth: 4.5 }, (f: FrontFrame) => {
-      const { n, q, h } = frame(f);
-      const top: Pt = [h[0] + n[0] * 7.2, h[1] + n[1] * 7.2];
-      return [top[0] - q[0] * 6.5, top[1] - q[1] * 6.5, top[0] + q[0] * 6.5, top[1] + q[1] * 6.5];
-    }),
-  ];
+
+  return {
+    pose, u, v, hip, hipL, hipR, shoulder, shoulderL, shoulderR, head,
+    kneeL, kneeR, ankleL, ankleR, elbowL, elbowR, handL, handR,
+    feet: [targetL, targetR] as [Pt, Pt],
+    grips,
+  };
 }
 
-export function buildFrontScene(anim: FrontAnimation): Prim[] {
-  const props: Prim[] = frontPropPoints(anim).flatMap((p, i) => {
-    const [a, b] = p.pts;
-    if (p.kind === 'bench') {
-      // Seen end-on: a short seat with two legs.
-      const mid = (a[0] + b[0]) / 2;
-      return [
-        line(`prop-${i}-seat`, { stroke: PROP, strokeWidth: 10 }, () => [a[0], a[1], b[0], b[1]], false),
-        line(`prop-${i}-leg-a`, { stroke: PROP, strokeWidth: 5 }, () => [mid - 22, a[1], mid - 22, 250], false),
-        line(`prop-${i}-leg-b`, { stroke: PROP, strokeWidth: 5 }, () => [mid + 22, a[1], mid + 22, 250], false),
-      ];
+export type FrontJoints = ReturnType<typeof frontJoints>;
+
+export function heldHands(anim: FrontAnimation, j: FrontJoints): Pt[] {
+  if (anim.held === 'both') return [j.handL, j.handR];
+  if (anim.held === 'R') return [j.handR];
+  if (anim.held === 'L') return [j.handL];
+  return [];
+}
+
+export function frontShapes(anim: FrontAnimation, e: number) {
+  const j = frontJoints(anim, e);
+  const { pose, u, v, hip, hipL, hipR, shoulder, shoulderL, shoulderR, head, kneeL, kneeR, ankleL, ankleR, elbowL, elbowR, handL, handR } = j;
+  const { scale, shrug, lift } = pose;
+  const sym = FRONT_PROFILES;
+
+  const foot = (a: Pt, right: boolean) => rrect(a[0] + (right ? -5 : -10), a[1] - 1, 15, 9 + lift, 4);
+  const body = [
+    symLimb(hipL, kneeL, sym.thigh, [6, 4]),
+    symLimb(kneeL, ankleL, sym.shin, [4, 3]),
+    symLimb(hipR, kneeR, sym.thigh, [6, 4]),
+    symLimb(kneeR, ankleR, sym.shin, [4, 3]),
+    symLimb(hip, shoulder, sym.torso, [11, 5]),
+    cap(add(shoulder, u, 4), head, 7, 6.2),
+    ell(head, 10.4, 12),
+    foot(ankleL, false),
+    foot(ankleR, true),
+  ];
+
+  const arms = [
+    circ(shoulderL, 8),
+    symLimb(shoulderL, elbowL, sym.upperArm, [4, 3]),
+    symLimb(elbowL, handL, sym.forearm, [3, 2]),
+    circ(shoulderR, 8),
+    symLimb(shoulderR, elbowR, sym.upperArm, [4, 3]),
+    symLimb(elbowR, handR, sym.forearm, [3, 2]),
+  ];
+
+  // A mitten: one rounded palm with a thumb angling off the inner side.
+  const mitten = (wrist: Pt, elbow: Pt, right: boolean): string[] => {
+    const dx = wrist[0] - elbow[0];
+    const dy = wrist[1] - elbow[1];
+    const l = Math.hypot(dx, dy) || 1;
+    const d: Pt = [dx / l, dy / l];
+    const n: Pt = [-d[1], d[0]];
+    const inner = right ? -1 : 1;
+    const thumb = add(add(wrist, d, 2.5), n, -inner * 4);
+    return [cap(add(wrist, d, -1), add(wrist, d, 10), 4.9, 4.1), cap(thumb, add(add(thumb, d, 4.5), n, -inner * 3.8), 1.8, 1.5)];
+  };
+  const hands = anim.detailHands
+    ? [...mitten(handL, elbowL, false), ...mitten(handR, elbowR, true)]
+    : [circ(handL, 5.4), circ(handR, 5.4)];
+
+  const muscles: { body: Muscle[]; arm: Muscle[]; cap: Muscle[] } = { body: [], arm: [], cap: [] };
+  const both = (list: Muscle[], op: number, left: string, right: string) => list.push({ d: left, op }, { d: right, op });
+  const thigh = (from: Pt, to: Pt) => symLimb(from, to, [[0.06, 7, 7], [0.5, 10, 10], [0.94, 5.4, 5.4]], [2, 2]);
+  /** Point `across` units along the shoulder line and `up` units up the (foreshortened) spine. */
+  const torsoPoint = (across: number, up: number): Pt => add(add(shoulder, v, across), u, up);
+
+  const addMuscle = (name: Region, op: number) => {
+    switch (name) {
+      case 'sideDelts':
+      case 'rearDelts':
+      case 'frontDelts':
+        for (const s of [shoulderL, shoulderR]) {
+          muscles.arm.push({ d: circ(s, 10), op });
+          muscles.cap.push({ d: circ(s, 10), op }); // again over the joint cap, so deltoids have no white hole
+        }
+        return;
+      case 'traps': {
+        const low = anim.sdrop !== undefined; // the body map pulls the trap tint down off the face
+        const shape: Pt[] = [
+          [-28, -3], [-15, low ? 3 : 8], [-7, low ? 5 : 13], [7, low ? 5 : 13], [15, low ? 3 : 8],
+          [28, -3], [17, low ? -3 : -14], [0, low ? -4 : -19], [-17, low ? -3 : -14],
+        ];
+        muscles.body.push({
+          d: spline(shape.map((p): Pt => [shoulder[0] + v[0] * p[0] + u[0] * p[1] * scale, shoulder[1] + v[1] * p[0] + u[1] * p[1] * scale - shrug * 0.6])),
+          op,
+        });
+        return;
+      }
+      case 'chest':
+        for (const o of [-12.5, 12.5]) muscles.body.push({ d: circ(torsoPoint(o, -16 * scale), 10.5), op });
+        return;
+      case 'obliques':
+      case 'lats':
+        for (const o of [-1, 1]) {
+          muscles.body.push({ d: strip(add(add(hip, u, 22), v, 17 * o), add(add(shoulder, u, -14), v, 20 * o), anim.back ? 8 : 5.4), op });
+        }
+        return;
+      case 'abs':
+        muscles.body.push({ d: strip(add(hip, u, 14), add(shoulder, u, -18), 8), op });
+        return;
+      case 'quads':
+      case 'hamstrings':
+        both(muscles.body, op, thigh(hipL, kneeL), thigh(hipR, kneeR));
+        return;
+      case 'adductors':
+        both(
+          muscles.body,
+          op,
+          symLimb(hipL, kneeL, [[0.04, -2, 11], [0.5, -2, 11.5], [0.9, -1, 7.5]], [2, 2]),
+          symLimb(hipR, kneeR, [[0.04, 11, -2], [0.5, 11.5, -2], [0.9, 7.5, -1]], [2, 2]),
+        );
+        return;
+      case 'glutes':
+        for (const o of [-10.5, 10.5]) muscles.body.push({ d: circ([hip[0] + o, hip[1] + 9], 11.5), op });
+        return;
+      case 'upperBack': {
+        const shape: Pt[] = [[-13, -4], [0, -1], [13, -4], [15, -22], [0, -31], [-15, -22]];
+        muscles.body.push({ d: spline(shape.map((p) => torsoPoint(p[0], p[1] * scale))), op });
+        return;
+      }
+      case 'lowerBack':
+        for (const o of [-1, 1]) muscles.body.push({ d: strip(add(add(hip, u, 6), v, 7 * o), add(add(hip, u, 34), v, 8 * o), 4.6), op });
+        return;
+      case 'calves': {
+        const calf: Profile = [[0.08, 5, 5], [0.32, 8.2, 8.2], [0.7, 4.8, 4.8]];
+        both(muscles.body, op, symLimb(kneeL, ankleL, calf, [2, 2]), symLimb(kneeR, ankleR, calf, [2, 2]));
+        return;
+      }
+      case 'triceps':
+      case 'biceps': {
+        const upper: Profile = [[0.1, 7, 7], [0.5, 8, 8], [0.9, 5.4, 5.4]];
+        both(muscles.arm, op, symLimb(shoulderL, elbowL, upper, [2, 2]), symLimb(shoulderR, elbowR, upper, [2, 2]));
+        return;
+      }
+      case 'forearms': {
+        const lower: Profile = [[0.08, 11, 11], [0.9, 11, 11]];
+        both(muscles.arm, op, symLimb(elbowL, handL, lower, [2, 1]), symLimb(elbowR, handR, lower, [2, 1]));
+        return;
+      }
     }
-    return [line(`prop-${i}`, { stroke: PROP, strokeWidth: 5 }, () => [a[0], a[1], b[0], b[1]], false)];
-  });
-  const held = frontHeldHands(anim).flatMap((s) =>
-    heldPrims<FrontFrame>(anim.held, `held-${s}`, (f) => f.pts[joint('hand', s)], (f) => (s === 'L' ? f.pose.armL.forearm : f.pose.armR.forearm)),
-  );
+  };
+  anim.primary.forEach((r) => addMuscle(r, 1));
+  (anim.secondary ?? []).forEach((r) => addMuscle(r, 0.45));
 
-  const legs: Prim[] = anim.partial
-    ? []
-    : SIDES.flatMap((s) => [
-        line(`foot${s}`, { stroke: BODY, strokeWidth: STROKE.foot }, (f: FrontFrame) => {
-          const a = f.pts[joint('ankle', s)];
-          return [a[0] - FRONT.footHalf, a[1] + 2, a[0] + FRONT.footHalf, a[1] + 2];
-        }),
-        line(`shin${s}`, { stroke: BODY, strokeWidth: STROKE.shin }, seg(joint('knee', s), joint('ankle', s))),
-        line(`thigh${s}`, { stroke: BODY, strokeWidth: STROKE.thigh }, seg(joint('hip', s), joint('knee', s))),
-      ]);
-  const trunk: Prim[] = anim.partial
-    ? []
-    : [
-        line('hipBar', { stroke: BODY, strokeWidth: 11 }, seg('hipL', 'hipR')),
-        line('spine', { stroke: BODY, strokeWidth: STROKE.torso }, seg('hip', 'shoulder')),
-      ];
-  const arms: Prim[] = SIDES.flatMap((s) => [
-    line(`upperArm${s}`, { stroke: BODY, strokeWidth: STROKE.upperArm }, seg(joint('shoulder', s), joint('elbow', s))),
-    line(`forearm${s}`, { stroke: BODY, strokeWidth: STROKE.forearm }, seg(joint('elbow', s), joint('hand', s))),
-  ]);
-  const muscles = [
-    ...(anim.secondary ?? []).filter((r) => !anim.primary.includes(r)).flatMap((r) => regionPrims(r, true, anim)),
-    ...anim.primary.flatMap((r) => regionPrims(r, false, anim)),
-  ];
-
-  return [
-    line('ground', { stroke: 'var(--fig-ground)', strokeWidth: 1.5 }, () => [60, 250, 320, 250], false),
-    ...props,
-    ...held,
-    ...legs,
-    ...trunk,
-    line('shoulderBar', { stroke: BODY, strokeWidth: 11 }, seg('shoulderL', 'shoulderR')),
-    ...arms,
-    line('neck', { stroke: BODY, strokeWidth: STROKE.neck }, seg('shoulder', 'head')),
-    circle('head', HEAD_R, { stroke: BODY, strokeWidth: STROKE.head, fill: SURFACE }, (f: FrontFrame) => [...f.pts.head]),
-    ...faceCue(anim),
-    ...muscles,
-    ...SIDES.map((s) => circle(`hand${s}`, HAND_R, { stroke: BODY, strokeWidth: STROKE.hand, fill: SURFACE }, (f: FrontFrame) => [...f.pts[joint('hand', s)]])),
-  ];
+  const [hx, hy] = head;
+  return {
+    joints: j,
+    body,
+    arms,
+    hands,
+    muscles,
+    capClip: [circ(shoulderL, 8), circ(shoulderR, 8)],
+    armClip: [arms[1], arms[2], arms[4], arms[5], circ(shoulderL, 9), circ(shoulderR, 9)],
+    // From behind the head shows hair only.
+    hairBack: `M${f([hx - 10.4, hy])}A10.4 12 0 1 1 ${f([hx + 10.4, hy])}A10.4 12 0 1 1 ${f([hx - 10.4, hy])}Z`,
+    hairFront: `M${f([hx - 10.4, hy - 2])}A10.4 12 0 0 1 ${f([hx + 10.4, hy - 2])}Q${f([hx, hy - 8.5])} ${f([hx - 10.4, hy - 2])}Z`,
+    eyes: [[hx - 3.8, hy + 1.5], [hx + 3.8, hy + 1.5]] as Pt[],
+    mouth: [[hx - 2.6, hy + 7], [hx + 2.6, hy + 7]] as [Pt, Pt],
+  };
 }
 
-const DEBUG_JOINTS: FrontJoint[] = ['hip', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'shoulderL', 'shoulderR', 'head', 'elbowL', 'elbowR', 'handL', 'handR'];
+export function frontFrame(anim: FrontAnimation, e: number, uid: string): FigNode[] {
+  const s = frontShapes(anim, e);
+  const view = anim.view;
+  const out: FigNode[] = [];
 
-export function buildFrontDebug(): Prim[] {
-  const dots = DEBUG_JOINTS.map((name) =>
-    circle(`dbg-${name}`, 2.6, { fill: 'var(--fig-debug)', stroke: 'none' }, (f: FrontFrame) => [...f.pts[name]]),
-  );
-  const rows: [string, (f: FrontFrame) => number][] = [
-    ['torso', (f) => f.pose.torso],
-    ['neck', (f) => f.pose.neck],
-    ['armL up', (f) => f.pose.armL.upperArm],
-    ['armL fore', (f) => f.pose.armL.forearm],
-    ['armR up', (f) => f.pose.armR.upperArm],
-    ['armR fore', (f) => f.pose.armR.forearm],
-  ];
-  const text: Prim[] = rows.map(([label, get], i) => ({
-    key: `dbg-angle-${i}`,
-    kind: 'text',
-    style: { fill: 'var(--fig-debug)' },
-    moves: true,
-    get: () => [14, 20 + i * 12],
-    label: (f: FrontFrame) => `${label} ${get(f).toFixed(0)}°`,
-  }));
-  return [...dots, ...text];
+  if (view.ground) {
+    out.push(groundLine(view), groundShadow(CX + (s.joints.hip[0] - CX) * 0.5, 46));
+  }
+  if (anim.grip !== undefined) {
+    const x0 = CX - anim.grip - 34;
+    const x1 = CX + anim.grip + 34;
+    const y = anim.barY ?? 0;
+    out.push(line([x0, y], [x1, y], 5, PROP, 'bar'), line([x0, y], [x0, -80], 4, PROP, 'post'), line([x1, y], [x1, -80], 4, PROP, 'post'));
+  }
+
+  out.push(...silhouette(s.body, BODY, 5, SURFACE, 'body'));
+  const bodyClip = `fb${uid}`;
+  const capClip = `fc${uid}`;
+  const armClip = `fa${uid}`;
+  out.push(el('defs', {}, [clip(bodyClip, s.body), clip(capClip, s.capClip), clip(armClip, s.armClip)]));
+  const pulse = anim.still ? 1 : pulseAt(e);
+  out.push(overlay(bodyClip, s.muscles.body, pulse));
+
+  if (anim.back) {
+    out.push(el('path', { d: s.hairBack, fill: BODY }));
+  } else {
+    out.push(el('path', { d: s.hairFront, fill: BODY }));
+    out.push(...s.eyes.map((p) => dot(p, 1.2, { fill: BODY })));
+    out.push(line(s.mouth[0], s.mouth[1], 1.2, BODY));
+  }
+
+  if (anim.held === 'vert') {
+    const { handL, handR } = s.joints;
+    const c: Pt = [(handL[0] + handR[0]) / 2, (handL[1] + handR[1]) / 2];
+    out.push(...weightBlock(c[0] - 10, c[1] - 10));
+    out.push(line([c[0], c[1] + 1], [c[0], c[1] + 12], 5, BODY, 'vert'));
+    out.push(...weightBlock(c[0] - 10, c[1] + 11));
+  }
+
+  out.push(...silhouette(s.arms, BODY, 3.6, SURFACE, 'arm'));
+  out.push(overlay(armClip, s.muscles.arm, pulse));
+  out.push(...silhouette(s.hands, BODY, anim.detailHands ? 3 : 3.6, SURFACE, 'fist'));
+  out.push(overlay(capClip, s.muscles.cap, pulse));
+  for (const hand of heldHands(anim, s.joints)) out.push(...weightFace(hand, 13, 5.2));
+
+  return [el('g', { transform: `translate(${view.tx},${view.ty}) scale(${view.s})` }, out)];
 }

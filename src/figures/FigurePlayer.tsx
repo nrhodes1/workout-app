@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ExerciseFigure, useReducedMotion } from './ExerciseFigure';
-import { getAnimation } from './exercises';
+import { hasFigure } from './model';
 
 /**
  * The animated figure for the active exercise: loops quietly, tap to pause, with a visible
@@ -9,7 +9,7 @@ import { getAnimation } from './exercises';
 export function FigurePlayer({ exerciseId }: { exerciseId: string }) {
   const reduced = useReducedMotion();
   const [choice, setChoice] = useState<boolean | null>(null);
-  if (!getAnimation(exerciseId)) return null;
+  if (!hasFigure(exerciseId)) return null;
 
   const paused = choice ?? reduced;
   const toggle = () => setChoice(!paused);
