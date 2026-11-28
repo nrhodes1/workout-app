@@ -49,6 +49,7 @@ import { dbSumoDeadlift } from './dbSumoDeadlift';
 import { dbSumoSquat } from './dbSumoSquat';
 import { dbWalkingLunge } from './dbWalkingLunge';
 import { dbZottmanCurl } from './dbZottmanCurl';
+import { deadBug } from './deadBug';
 import { diamondPushup } from './diamondPushup';
 import { gluteBridge } from './gluteBridge';
 import { hangingKneeRaise } from './hangingKneeRaise';
@@ -123,6 +124,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbSumoSquat,
   dbWalkingLunge,
   dbZottmanCurl,
+  deadBug,
   diamondPushup,
   gluteBridge,
   hangingKneeRaise,

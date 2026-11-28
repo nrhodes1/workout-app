@@ -7,7 +7,6 @@ import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbProneY } from './dbProneY';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbWoodchop } from './dbWoodchop';
-import { deadBug } from './deadBug';
 import { wallSit } from './wallSit';
 
 /**
@@ -23,7 +22,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbProneY,
   dbStraightArmPulldown,
   dbWoodchop,
-  deadBug,
   wallSit,
 ];
 
