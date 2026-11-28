@@ -1,6 +1,6 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **78 use the new illustrated figures** from the reference implementation in `SPECS/`. The **5 below still need one**: 4 keep their old-style figure in the meantime (`src/figures/legacy/`), and 1 have no figure at all.
+The app has 83 exercises. **79 use the new illustrated figures** from the reference implementation in `SPECS/`. The **4 below still need one**: 4 keep their old-style figure in the meantime (`src/figures/legacy/`), and 0 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
@@ -21,14 +21,13 @@ The spec leaves the bench "reserved, not authored" because it assumes a dumbbell
 |---|---|---|---|
 | Dumbbell Bench Fly | `db-bench-fly` | old | needs a view from the head end too |
 
-## C. Need a new engine ability (4)
+## C. Need a new engine ability (3)
 
 | Exercise | id | Shows today | What's missing |
 |---|---|---|---|
 | Dumbbell Floor Fly | `db-floor-fly` | old | A lying view from the head end |
 | Prone Y Raise | `db-prone-y` | old | A face-down view that shows the Y shape |
 | Prone Straight-Arm Raise | `db-straight-arm-pulldown` | old | A face-down view |
-| Side Plank | `side-plank` | nothing | A body rolled onto its side |
 
 ## Reference figures not used by the app
 
