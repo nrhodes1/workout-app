@@ -1,7 +1,6 @@
 import type { AnyAnimation } from '../types';
 import { dbBenchFly } from './dbBenchFly';
 import { dbFloorFly } from './dbFloorFly';
-import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbProneY } from './dbProneY';
 import { dbStraightArmPulldown } from './dbStraightArmPulldown';
 import { dbWoodchop } from './dbWoodchop';
@@ -13,7 +12,6 @@ import { dbWoodchop } from './dbWoodchop';
 export const ANIMATIONS: AnyAnimation[] = [
   dbBenchFly,
   dbFloorFly,
-  dbLeaningLateralRaise,
   dbProneY,
   dbStraightArmPulldown,
   dbWoodchop,

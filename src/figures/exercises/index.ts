@@ -31,6 +31,7 @@ import { dbHipThrust } from './dbHipThrust';
 import { dbKickback } from './dbKickback';
 import { dbLateralLunge } from './dbLateralLunge';
 import { dbLateralRaise } from './dbLateralRaise';
+import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbOneArmRow } from './dbOneArmRow';
 import { dbOverheadExtension } from './dbOverheadExtension';
 import { dbOverheadPress } from './dbOverheadPress';
@@ -113,6 +114,7 @@ export const ANIMATIONS: ExerciseAnimation[] = [
   dbKickback,
   dbLateralLunge,
   dbLateralRaise,
+  dbLeaningLateralRaise,
   dbOneArmRow,
   dbOverheadExtension,
   dbOverheadPress,
