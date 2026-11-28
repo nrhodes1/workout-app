@@ -12,7 +12,7 @@ The spec's model covers standing, hinging, hanging and floor work from the side,
 |---|---|---|
 | `via` pose | front, back | cross-body hammer curl, high pull, woodchop (swings over 180°) |
 | `bench` prop | side | bench press, skull crusher, pullover, seated press, seated curl, bench row, step-up, Bulgarian split squat, bench hip thrust, bench dip |
-| `farArm` (far arm posed on its own) | side | bench row, renegade row, dead bug, bird dog |
+| `farArm` (far arm posed on its own) | side | bench row, one-arm row, renegade row, dead bug, bird dog |
 | `farHeld` (weight in the far hand) | side | renegade row |
 | `obliques` region | side | Russian twist, bicycle crunch |
 | `wrist` bend | side | wrist curl |
@@ -26,9 +26,8 @@ The bench is drawn in the neutral equipment color, like the pull-up bar. The flo
 
 ## Where a figure compromises
 
-- **Side view can't show width or rotation.** Wide push-up, close-grip and squeeze press, Zottman curl and one-arm row move like their base figure; the difference is in tempo and posture. The Russian twist shows the dumbbell travelling to the floor beside the near hip; the bicycle crunch shows the legs pedalling with the shoulders curled.
+- **Side view can't show width or rotation.** Wide push-up, close-grip and squeeze press and Zottman curl move like their base figure; the difference is in tempo and posture. The Russian twist shows the dumbbell travelling to the floor beside the near hip; the bicycle crunch shows the legs pedalling with the shoulders curled.
 - **Prone Y raise** is drawn from the side, so the lift reads but the Y opening doesn't.
-- **One-arm row**: the far arm mirrors the near one; with `farArm` it could brace on the knee if that reads better.
 - **Walking lunge** travels across the frame: the front foot slides forward into the stride rather than lifting.
 - **Mountain climber**: the hips rise mid-stride so the knee can pass under the body.
 - **Wrist curl** is kneeling and small in the frame; the wrist motion is visible but subtle.
