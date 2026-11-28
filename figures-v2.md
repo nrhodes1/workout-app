@@ -1,33 +1,40 @@
-# Figures still to be drawn
+# Exercise figures: review notes
 
-The app has 83 exercises. **83 use the new illustrated figures** from the reference implementation in `SPECS/`. The **0 below still need one**: 0 keep their old-style figure in the meantime (`src/figures/legacy/`), and 0 have no figure at all.
+All 83 planner exercises have an illustrated figure (`src/figures/exercises/`), and `npm run check:figures` fails if one is missing. The old-style figures and their engine (`src/figures/legacy/`) are gone.
 
-When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
+The 26 figures ported from the reference in `SPECS/` were joined by 57 new ones. The new poses are first drafts, like the reference poses: review them on a phone in the gallery (`/#/dev/figures`, both themes) and adjust the pose data, never the drawing code.
 
-Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
+## Engine additions beyond the spec
 
-## A. Can start from a figure that's already solved (0)
+The spec's model covers standing, hinging, hanging and floor work from the side, front and back. These were added to draw the rest, each with checks:
 
-No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
+| Addition | View | Used by |
+|---|---|---|
+| `via` pose | front, back | cross-body hammer curl, high pull, woodchop (swings over 180°) |
+| `bench` prop | side | bench press, skull crusher, pullover, seated press, seated curl, bench row, step-up, Bulgarian split squat, bench hip thrust, bench dip |
+| `farArm` (far arm posed on its own) | side | bench row, renegade row, dead bug, bird dog |
+| `farHeld` (weight in the far hand) | side | renegade row |
+| `obliques` region | side | Russian twist, bicycle crunch |
+| `wrist` bend | side | wrist curl |
+| `wall` prop | side | wall sit |
+| `armL`, `hands`, `gripL`, `frame` | front | leaning lateral raise (doorframe), woodchop (both hands on one dumbbell) |
+| `tilt` (whole figure rotated) | front | side plank |
+| `headEnd` (lying, seen from the head end) and negative torso `scale` | front, back | floor fly, bench fly |
+| `mat` (lying, seen from above) | back | prone straight-arm raise |
 
-| Exercise | id | Shows today | Start from |
-|---|---|---|---|
+The bench is drawn in the neutral equipment color, like the pull-up bar. The floor-contact check (toe and hands on the floor) now applies only to flat-hand floor figures, since the bench dip also solves its arms to a fixed hand.
 
-## B. Need a bench drawn first (0)
+## Where a figure compromises
 
-The spec leaves the bench "reserved, not authored" because it assumes a dumbbells-and-bar home setup. The app does support a bench, so these need the bench added to the engine once, then the poses.
-
-| Exercise | id | Shows today | Start from |
-|---|---|---|---|
-
-## C. Need a new engine ability (0)
-
-| Exercise | id | Shows today | What's missing |
-|---|---|---|---|
+- **Side view can't show width or rotation.** Wide push-up, close-grip and squeeze press, Zottman curl and one-arm row move like their base figure; the difference is in tempo and posture. The Russian twist shows the dumbbell travelling to the floor beside the near hip; the bicycle crunch shows the legs pedalling with the shoulders curled.
+- **Prone Y raise** is drawn from the side, so the lift reads but the Y opening doesn't.
+- **One-arm row**: the far arm mirrors the near one; with `farArm` it could brace on the knee if that reads better.
+- **Walking lunge** travels across the frame: the front foot slides forward into the stride rather than lifting.
+- **Mountain climber**: the hips rise mid-stride so the knee can pass under the body.
+- **Wrist curl** is kneeling and small in the frame; the wrist motion is visible but subtle.
+- **Floor and bench fly** use the new head-end view: shoulders and head in front, the body receding behind, legs hidden.
+- **Pike push-up**: the head lands just behind the hands rather than between them.
 
 ## Reference figures not used by the app
 
-The reference has 36 figures. The 26 in use map one-to-one to app exercises. Of the other 10:
-
-- **No matching exercise:** deadlift, side bend, upright row, back-view dumbbell squat.
-- **Second view of a movement already covered:** side-view calf raise, front-view shrug, front-view reverse fly, front-view overhead press, back-view bent-over row, back-view Romanian deadlift.
+The reference has 36 figures; 26 map one-to-one to app exercises. Of the other 10, the side-view calf raise and the upright row became the starting poses for the single-leg calf raise and the high pull. The rest (deadlift, side bend, back-view squat, front-view shrug, reverse fly and overhead press, back-view row and Romanian deadlift) match no planner exercise or repeat one already covered.

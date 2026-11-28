@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import v2 from '../../figures-v2.md?raw';
 import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
 import { bodyMap } from './bodyMap';
 import { lerpPose } from './frontScene';
@@ -51,12 +50,8 @@ describe('side-view equipment and far limbs', () => {
 });
 
 describe('coverage', () => {
-  /** Exercise ids in the table rows of figures-v2.md. */
-  const listed = [...v2.matchAll(/^\| [^|]*\| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
-
-  it('figures-v2.md lists exactly the exercises without an illustrated figure', () => {
-    const missing = EXERCISES.map((e) => e.id).filter((id) => !getAnimation(id));
-    expect([...listed].sort()).toEqual(missing.sort());
+  it('every planner exercise has an illustrated figure', () => {
+    expect(EXERCISES.map((e) => e.id).filter((id) => !getAnimation(id))).toEqual([]);
   });
 });
 

@@ -83,10 +83,7 @@ import { wallSit } from './wallSit';
 import { widePullUp } from './widePullUp';
 import { widePushup } from './widePushup';
 
-/**
- * Illustrated figures. Ids must match the planner's exercise ids (the checks enforce it). Exercises that
- * are not here yet still use their old figure (../legacy) and are listed in figures-v2.md.
- */
+/** Illustrated figures, one per planner exercise. Ids must match the planner's exercise ids (the checks enforce it). */
 export const ANIMATIONS: ExerciseAnimation[] = [
   benchDip,
   bicycleCrunch,

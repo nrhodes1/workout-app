@@ -112,7 +112,7 @@ function Figure({ figure, paused, pose, size = 'md', debug, className }: Exercis
     <div className={`fig-wrap fig-${size}${className ? ` ${className}` : ''}`}>
       <svg
         ref={svg}
-        className={`fig${figure.illustrated ? ' fig-art' : ''}`}
+        className="fig fig-art"
         viewBox={`0 0 ${CANVAS.w} ${CANVAS.h}`}
         role="img"
         aria-label={figure.alt}
