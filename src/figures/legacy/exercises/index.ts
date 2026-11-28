@@ -32,7 +32,6 @@ import { dbZottmanCurl } from './dbZottmanCurl';
 import { deadBug } from './deadBug';
 import { hangingLegRaise } from './hangingLegRaise';
 import { hollowHold } from './hollowHold';
-import { jumpSquat } from './jumpSquat';
 import { legRaise } from './legRaise';
 import { mountainClimber } from './mountainClimber';
 import { neutralPullUp } from './neutralPullUp';
@@ -80,7 +79,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   deadBug,
   hangingLegRaise,
   hollowHold,
-  jumpSquat,
   legRaise,
   mountainClimber,
   neutralPullUp,
