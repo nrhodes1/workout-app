@@ -1,12 +1,12 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **47 use the new illustrated figures** from the reference implementation in `SPECS/`. The **36 below still need one**: 31 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **48 use the new illustrated figures** from the reference implementation in `SPECS/`. The **35 below still need one**: 30 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (10)
+## A. Can start from a figure that's already solved (9)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
@@ -15,7 +15,6 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Floor Hip Thrust | `db-hip-thrust` | old | glute bridge, plus a dumbbell on the hips |
 | Single-Leg Glute Bridge | `single-leg-glute-bridge` | old | glute bridge, plus a posed far leg |
 | Single-Leg Calf Raise | `single-leg-calf-raise` | old | unused side-view calf raise, plus a posed far leg |
-| Zottman Curl | `db-zottman-curl` | old | dumbbell curl |
 | Cross-Body Hammer Curl | `db-cross-body-curl` | old | hammer curl (check that mirrored arms read as crossing) |
 | Hanging Leg Raise | `hanging-leg-raise` | old | hanging knee raise, straight legs |
 | Lying Leg Raise | `leg-raise` | old | crunch (lying rig), legs move |
