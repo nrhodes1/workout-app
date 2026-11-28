@@ -1,12 +1,12 @@
 # Figures still to be drawn
 
-The app has 83 exercises. **44 use the new illustrated figures** from the reference implementation in `SPECS/`. The **39 below still need one**: 34 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
+The app has 83 exercises. **45 use the new illustrated figures** from the reference implementation in `SPECS/`. The **38 below still need one**: 33 keep their old-style figure in the meantime (`src/figures/legacy/`), and 5 have no figure at all.
 
 When a new figure is added to `src/figures/exercises/`, delete its row here (`npm run check:figures` enforces this) and delete its old version from `src/figures/legacy/exercises/`. When this list is empty, delete the whole `legacy` folder.
 
 Per the spec's rollout plan, new authoring (Phase 3) starts only after the style of the current figures is approved on a phone, in batches of about six.
 
-## A. Can start from a figure that's already solved (13)
+## A. Can start from a figure that's already solved (12)
 
 No engine changes expected. "Unused" means a reference figure that matches no app exercise directly but is a good starting pose; its data is in `SPECS/today-view.html`.
 
@@ -15,7 +15,6 @@ No engine changes expected. "Unused" means a reference figure that matches no ap
 | Floor Hip Thrust | `db-hip-thrust` | old | glute bridge, plus a dumbbell on the hips |
 | Single-Leg Glute Bridge | `single-leg-glute-bridge` | old | glute bridge, plus a posed far leg |
 | Single-Leg Calf Raise | `single-leg-calf-raise` | old | unused side-view calf raise, plus a posed far leg |
-| Dumbbell High Pull | `db-high-pull` | old | unused upright row, plus a slight hinge |
 | One-Arm Dumbbell Row | `db-one-arm-row` | old | bent-over row |
 | Close-Grip Pull-Up | `neutral-pullup` | old | chin-up, narrower grip |
 | Zottman Curl | `db-zottman-curl` | old | dumbbell curl |

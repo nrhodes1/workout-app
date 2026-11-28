@@ -11,7 +11,6 @@ import { dbBulgarianSplitSquat } from './dbBulgarianSplitSquat';
 import { dbConcentrationCurl } from './dbConcentrationCurl';
 import { dbCrossBodyCurl } from './dbCrossBodyCurl';
 import { dbFloorFly } from './dbFloorFly';
-import { dbHighPull } from './dbHighPull';
 import { dbHipThrust } from './dbHipThrust';
 import { dbLeaningLateralRaise } from './dbLeaningLateralRaise';
 import { dbOneArmRow } from './dbOneArmRow';
@@ -52,7 +51,6 @@ export const ANIMATIONS: AnyAnimation[] = [
   dbConcentrationCurl,
   dbCrossBodyCurl,
   dbFloorFly,
-  dbHighPull,
   dbHipThrust,
   dbLeaningLateralRaise,
   dbOneArmRow,
