@@ -106,6 +106,7 @@ export interface FrontAnimation extends Meta {
   back?: boolean;
   start: FrontPose;
   end: FrontPose;
+  via?: FrontPose; // midpoint pose, for swings over 180° or a path that isn't a straight line
   held?: 'both' | 'R' | 'L' | 'vert';
   head?: Pt; // head position relative to the shoulder midpoint
   grip?: number; // hands fixed on a pull-up bar at CX ± grip

@@ -13,17 +13,18 @@ export const CX = 190;
 export const ANKLE = 242;
 const HIP0 = ANKLE - (SEG.thigh + SEG.shin);
 
-export function lerpPose(anim: Pick<FrontAnimation, 'start' | 'end'>, e: number): Required<FrontPose> {
-  const { start: a, end: b } = anim;
-  const pt = (p: Pt, q: Pt): Pt => [lerp(p[0], q[0], e), lerp(p[1], q[1], e)];
+/** Pose at eased progress e, through the optional via pose at the midpoint. */
+export function lerpPose(anim: Pick<FrontAnimation, 'start' | 'end' | 'via'>, e: number): Required<FrontPose> {
+  const [a, b, t] = anim.via ? (e < 0.5 ? [anim.start, anim.via, e * 2] : [anim.via, anim.end, e * 2 - 1]) : [anim.start, anim.end, e];
+  const pt = (p: Pt, q: Pt): Pt => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
   return {
-    lean: lerp(a.lean, b.lean, e),
-    scale: lerp(a.scale, b.scale, e),
-    shrug: lerp(a.shrug, b.shrug, e),
+    lean: lerp(a.lean, b.lean, t),
+    scale: lerp(a.scale, b.scale, t),
+    shrug: lerp(a.shrug, b.shrug, t),
     pelvis: pt(a.pelvis, b.pelvis),
     feet: pt(a.feet, b.feet),
     arm: pt(a.arm, b.arm),
-    lift: lerp(a.lift ?? 0, b.lift ?? 0, e),
+    lift: lerp(a.lift ?? 0, b.lift ?? 0, t),
   };
 }
 

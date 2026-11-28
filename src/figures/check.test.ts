@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import v2 from '../../figures-v2.md?raw';
 import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises';
 import { bodyMap } from './bodyMap';
+import { lerpPose } from './frontScene';
 import { checkAnimation, checkGolden } from './check';
 import { ANIMATIONS, getAnimation } from './exercises';
 import { PLANNER_MUSCLES, dayMuscles, exerciseMuscles } from './muscles';
@@ -41,6 +42,14 @@ describe('timeline', () => {
     expect(progressAt(500 + 1500 + 300)).toBe(1);
     expect(progressAt(500 + 1500 + 600 + 950)).toBeCloseTo(0.5);
     expect(progressAt(4500)).toBe(0);
+  });
+
+  it('passes front-view poses through the via pose at the midpoint', () => {
+    const pose = (upper: number) => ({ lean: 0, scale: 1, shrug: 0, pelvis: [0, 0] as [number, number], feet: [-14, 14] as [number, number], arm: [upper, 0] as [number, number] });
+    const a = { start: pose(0), via: pose(40), end: pose(10) };
+    expect(lerpPose(a, 0.5).arm[0]).toBe(40);
+    expect(lerpPose(a, 0.25).arm[0]).toBe(20);
+    expect(lerpPose(a, 1).arm[0]).toBe(10);
   });
 
   it('eases in and out with cubic easing', () => {

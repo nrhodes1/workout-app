@@ -166,11 +166,11 @@ const ANGLE_KEYS: (keyof Angles)[] = ['thigh', 'shin', 'torso', 'neck', 'upperAr
 function checkSwings(anim: SideAnimation | FrontAnimation): string[] {
   const swings: [string, number][] = [];
   if (anim.front) {
-    swings.push(
-      ['lean', anim.end.lean - anim.start.lean],
-      ['upper arm', anim.end.arm[0] - anim.start.arm[0]],
-      ['forearm', anim.end.arm[1] - anim.start.arm[1]],
-    );
+    const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
+    for (let i = 1; i < poses.length; i++) {
+      const [a, b] = [poses[i - 1], poses[i]];
+      swings.push(['lean', b.lean - a.lean], ['upper arm', b.arm[0] - a.arm[0]], ['forearm', b.arm[1] - a.arm[1]]);
+    }
   } else {
     const poses = anim.via ? [anim.start, anim.via, anim.end] : [anim.start, anim.end];
     for (let i = 1; i < poses.length; i++) for (const k of ANGLE_KEYS) swings.push([k, poses[i][k] - poses[i - 1][k]]);
