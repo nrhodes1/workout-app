@@ -1,0 +1,8 @@
+# How Netlify builds the app from GitHub (https://home-work-out.netlify.app).
+# The three VITE_ settings from .env.example live in Netlify's environment variables, not in this file.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

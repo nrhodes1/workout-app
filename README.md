@@ -12,6 +12,8 @@ npm run preview    # serve dist/ (needed to test the service worker / install)
 
 To use it on a phone, serve `dist/` over HTTPS (e.g. any static host), open it, and Add to Home Screen.
 
+The live app is on Netlify at <https://home-work-out.netlify.app>; its build settings are in `netlify.toml`.
+
 Layout: `src/lib` holds the pure logic (planner, builder, progression, session edits, storage), `src/data/exercises.ts` is the exercise library, `src/screens` has Today, Workout, Calendar and Set-up. `scripts/make-icons.mjs` regenerates the PWA icons.
 
 ## Exercise figures
