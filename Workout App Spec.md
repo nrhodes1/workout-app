@@ -34,8 +34,8 @@ A mobile-first PWA that plans self-guided, at-home strength workouts, guides you
 ### 2. Workout mode (full screen)
 - One exercise at a time. Shows exercise name, "Set 2 of 4", target reps, suggested weight, and a short form cue.
 - Inputs for actual weight and reps, pre-filled with the target. Reps use a large **- / +** stepper (tap the number to type it), so you can quickly record 8 instead of the planned 10 before hitting Done. The same applies to weight.
-- Large **Done** button marks the set complete with the values currently shown, then advances to the next set, then the next exercise.
-- A set strip at the bottom of the screen shows every set for the current exercise with its logged reps (e.g. 10 · 10 · 8 · —). Tap any completed set to correct its reps or weight without leaving the screen.
+- The reps and weight steppers (or the countdown) and a single set bar are pinned to the bottom of the screen; the name, figure and cue scroll above them.
+- The set bar shows every set of the current exercise in order. The current set is a wide **Complete set N** pill that logs the values shown and advances; logged sets are circles showing reps over weight (tap one to correct it without leaving the screen); sets still to come are disabled outlines. Once every set is logged the pill reads **Next exercise** (or **Finish** on the last one).
 - For timed exercises, the actual time held is recorded and can be edited the same way (e.g. you stopped the plank at 42s of 60s).
 - **Timed exercises** (plank, wall sit, etc.): a **Start** button, then a visible countdown, then it auto-completes the set and advances.
 - Back / skip exercise controls, progress indicator, and an exit that saves progress.
