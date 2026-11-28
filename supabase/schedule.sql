@@ -23,7 +23,7 @@ select cron.schedule(
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         -- CHANGE ME: exactly the CRON_SECRET you set on the function
-        'x-cron-secret', '0123456789abcd'
+        'x-cron-secret', 'CHANGE_ME'
       ),
       body    := '{}'::jsonb
     );
