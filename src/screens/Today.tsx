@@ -10,7 +10,7 @@ import { ExerciseThumb } from '../figures/ExerciseFigure';
 import { hasFigure } from '../figures/model';
 import { describeTarget, weightLabel } from '../lib/builder';
 import { cheerFor } from '../lib/cheer';
-import { formatLong, formatShort } from '../lib/dates';
+import { formatShort } from '../lib/dates';
 import { buildSchedule, changeTodayType, isTrainingWeekday, planFor, restToday, skipToday, trainToday } from '../lib/planner';
 import { formatLast, lastPerformance } from '../lib/progression';
 import { streak as computeStreak } from '../lib/streak';
@@ -56,14 +56,12 @@ export function Today() {
   }, [state, slot, primary, activeKey, extra, today]);
 
   const streak = useMemo(() => computeStreak(state, today), [state, today]);
-  // One small label opposite the date; hidden while there is no streak.
-  const streakLabel = <StreakLabel current={streak.current} />;
-  const dateLine = (text: string) => (
+  // The streak as one small line above the title; nothing is shown while there is no streak.
+  const topLine = streak.current > 0 ? (
     <div className="date-line">
-      <p className="eyebrow">{text}</p>
-      {streakLabel}
+      <StreakLabel current={streak.current} />
     </div>
-  );
+  ) : null;
 
   const beginWorkout = () => {
     update((s) => startSession(s, today, Date.now()));
@@ -97,15 +95,11 @@ export function Today() {
   // ---- In progress (the first workout or an extra one) ----
   if (active) {
     const done = new Set(active.sets.map((s) => s.exerciseId));
-    const finished = active.planned.filter((p) => done.has(p.exerciseId) || active.skipped.includes(p.exerciseId)).length;
     return (
       <div className="page">
         <header>
-          {dateLine(`${formatLong(today)} · ${activeKey !== today ? 'Extra workout · ' : ''}In progress`)}
+          {topLine}
           <h1 style={{ marginTop: 10 }}>{active.type}</h1>
-          <p className="muted" style={{ marginTop: 10 }}>
-            {finished} of {active.planned.length} exercises touched
-          </p>
         </header>
         <button className="btn accent" onClick={() => navigate('/workout')}>
           Resume workout
@@ -121,7 +115,7 @@ export function Today() {
     return (
       <div className="page">
         <PlannedView
-          eyebrow={dateLine(`${formatLong(today)} · Extra workout`)}
+          eyebrow={topLine}
           plan={plan}
           minutes={minutes}
           onType={(type) => update((s) => chooseExtra(s, today, type))}
@@ -154,8 +148,15 @@ export function Today() {
     return (
       <div className="page">
         <header>
-          {dateLine(`${formatLong(today)} · Done`)}
-          <h1 style={{ marginTop: 10 }}>{primary.type}</h1>
+          {topLine}
+          <div className="done-title">
+            <h1>{primary.type}</h1>
+            <span className="done-check" role="img" aria-label="Workout complete">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+                <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </div>
           <p className="cheer">{cheerFor(doneToday[doneToday.length - 1]?.[1].completedAt ?? primary.completedAt)}</p>
         </header>
 
@@ -196,7 +197,7 @@ export function Today() {
     return (
       <div className="page">
         <header>
-          {dateLine(formatLong(today))}
+          {topLine}
           <h1 style={{ marginTop: 10 }}>{moved ? 'Moved' : 'Rest day'}</h1>
         </header>
         <p className="big-quote">
@@ -217,7 +218,7 @@ export function Today() {
   return (
     <div className="page">
       <PlannedView
-        eyebrow={dateLine(formatLong(today))}
+        eyebrow={topLine}
         plan={plan}
         minutes={minutes}
         onType={(type) => update((s) => changeTodayType(s, today, type))}

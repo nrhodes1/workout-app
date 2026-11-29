@@ -151,7 +151,11 @@ p { margin: 0; }
   display: grid; grid-template-columns: 62px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left;
   min-height: 64px; padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--rule);
 }
-.day-row[aria-current='date'] .dnum { color: var(--accent); }
+.day-row.s-missed .dnum, .day-row.s-missed .dtype, .day-row.s-rescheduled .dnum, .day-row.s-rescheduled .dtype { color: var(--muted); text-decoration: line-through; }
+/* Today: a red row. */
+.day-row[aria-current='date'] { background: var(--accent); color: var(--accent-ink); margin: 0 -12px; padding: 8px 12px; width: calc(100% + 24px); border-radius: 8px; }
+.day-row[aria-current='date'] .dow, .day-row[aria-current='date'] .dnum, .day-row[aria-current='date'] .dtype { color: var(--accent-ink); }
+.day-row[aria-current='date'] .status { border-color: var(--accent-ink); color: var(--accent-ink); background: transparent; }
 .day-row.selected { background: var(--paper-2); margin: 0 -12px; padding: 8px 12px; width: calc(100% + 24px); }
 .day-row .dow { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .day-row .dnum { font-family: var(--display); font-size: 1.5rem; line-height: 1; }
@@ -159,7 +163,7 @@ p { margin: 0; }
 .day-row.rest .dtype { color: var(--muted); font-style: italic; }
 .status { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; padding: 4px 10px; border-radius: 100px; border: 1px solid var(--rule); color: var(--muted); white-space: nowrap; }
 .status.completed { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.status.missed { border-color: var(--accent); color: var(--accent); }
+.status.missed { border-color: var(--rule); color: var(--muted); text-decoration: line-through; }
 .status.rescheduled { border-style: dashed; border-color: var(--muted); }
 .status.in-progress { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .status.scheduled { border-color: var(--ink); color: var(--ink); }
@@ -173,16 +177,22 @@ p { margin: 0; }
 .cell.out { opacity: 0.3; }
 .cell.selected { background: var(--paper-2); }
 .cell .n { font-family: var(--display); font-size: 1.05rem; line-height: 1.2; }
-.cell.today .n { color: var(--accent); font-weight: 700; }
+.cell.today .n { font-weight: 700; }
 .cell .t { font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 700; }
 .cell .dots { display: flex; gap: 3px; justify-content: center; }
 .cell .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
-.cell.s-missed .t { color: var(--accent); }
+/* Missed and skipped days: grey and crossed out. */
+.cell.s-missed .n, .cell.s-missed .t, .cell.s-rescheduled .n, .cell.s-rescheduled .t { color: var(--muted); text-decoration: line-through; }
 .cell.s-completed .dot { background: var(--ink); }
 .cell.s-scheduled .dot { background: transparent; border: 1.5px solid var(--ink); }
 .cell.s-rescheduled .dot { background: transparent; border: 1.5px dashed var(--muted); }
-.cell.s-missed .dot { background: var(--accent); }
+.cell.s-missed .dot { background: var(--muted); }
 .cell.s-rest .dots, .cell.s-rest .t { display: none; }
+/* Today: a red cell. */
+.cell.today { background: var(--accent); border-radius: 8px; }
+.cell.today .n, .cell.today .t { color: var(--accent-ink); }
+.cell.today .dot { background: var(--accent-ink); border-color: var(--accent-ink); }
+.cell.today.out { opacity: 1; }
 
 /* ---------- setup ---------- */
 .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); min-height: 64px; }
@@ -431,4 +441,6 @@ a.btn { text-decoration: none; color: inherit; }
 /* Today: weight under the sets and reps, and the finish cheer. */
 .ex-row .detail { display: grid; justify-items: end; }
 .ex-row .load { color: var(--muted); font-size: 0.82rem; }
+.done-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
+.done-check { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; }
 .cheer { margin-top: 8px; font-family: var(--display); font-size: 1.5rem; color: var(--accent); letter-spacing: -0.01em; }

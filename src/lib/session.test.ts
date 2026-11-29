@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildSchedule, skipToday } from './planner';
 import { MAX_JUMP_LB, isLargeJump, suggest } from './progression';
-import { completeSession, deleteSession, editSet, logSet, sessionVolume, startSession } from './session';
+import { completeSession, deleteSession, editSet, logSet, sessionVolume, setVolume, startSession } from './session';
 import { defaultState } from './state';
-import { getExercise } from '../data/exercises';
+import { getExercise, sideUnit, weightUnit } from '../data/exercises';
 import type { AppState, LoggedSet } from './types';
 
 const MON = '2026-10-12';
@@ -172,5 +172,26 @@ describe('deleting a logged workout', () => {
     const started = startSession(defaultState(MON), MON, 1);
     expect(deleteSession(started, MON)).toBe(started);
     expect(deleteSession(started, 'nope')).toBe(started);
+  });
+});
+
+describe('one side at a time', () => {
+  const set = (exerciseId: string, reps: number, weightLb: number): LoggedSet => ({ exerciseId, setIndex: 0, weightLb, reps, completedAt: 1 });
+
+  it('labels reps per arm, leg or side', () => {
+    expect(sideUnit(getExercise('db-one-arm-row'))).toBe('per arm');
+    expect(sideUnit(getExercise('db-reverse-lunge'))).toBe('per leg');
+    expect(sideUnit(getExercise('bird-dog'))).toBe('per side');
+    expect(sideUnit(getExercise('db-bent-row'))).toBe('');
+  });
+
+  it('counts both sides in the volume', () => {
+    // One dumbbell, 10 reps each arm: 35 x 10 x 2.
+    expect(setVolume(set('db-one-arm-row', 10, 35))).toBe(700);
+    expect(weightUnit(getExercise('db-one-arm-row'))).toBe('lb');
+    // A pair of 20s, 10 reps each leg: 20 x 2 dumbbells x 20 reps.
+    expect(setVolume(set('db-reverse-lunge', 10, 20))).toBe(800);
+    // Two-sided exercises are unchanged.
+    expect(setVolume(set('db-bent-row', 10, 25))).toBe(500);
   });
 });
