@@ -4,7 +4,7 @@ import { SessionLog } from '../components/SessionLog';
 import { Sheet, SetSheet } from '../components/SetSheet';
 import { WorkoutList } from '../components/WorkoutList';
 import { Stepper, dumbbellStep } from '../components/Stepper';
-import { getExercise, requiresDumbbell, weightUnit } from '../data/exercises';
+import { getExercise, requiresDumbbell, sideUnit, weightUnit } from '../data/exercises';
 import { weightLabel } from '../lib/builder';
 import { FigurePlayer } from '../figures/FigurePlayer';
 import { settingsFor } from '../lib/planner';
@@ -132,6 +132,7 @@ function ExerciseView({ sid, session, index, onOpenList }: { sid: string; sessio
           )}
           <span className="muted">
             {timed ? `Target ${planned.seconds}s` : `Target ${planned.repTarget} reps`}
+            {sideUnit(ex) ? ` ${sideUnit(ex)}` : ''}
             {requiresDumbbell(ex) ? ` · ${weightLabel(ex.id, planned.suggestedWeightLb)}` : ''}
           </span>
         </div>
@@ -177,6 +178,7 @@ function ExerciseView({ sid, session, index, onOpenList }: { sid: string; sessio
             startWeight={prevLogged?.weightLb ?? planned.suggestedWeightLb}
             loaded={requiresDumbbell(ex)}
             unit={weightUnit(ex)}
+            repsUnit={sideUnit(ex)}
             dumbbells={dumbbells}
             bar={(pill) => <SetBar planned={planned} logged={logged} current={current} timed={false} pill={pill} onEdit={setEditing} />}
             onDone={(reps, weightLb) =>
@@ -258,6 +260,7 @@ function RepEntry({
   startWeight,
   loaded,
   unit,
+  repsUnit,
   dumbbells,
   bar,
   onDone,
@@ -268,6 +271,8 @@ function RepEntry({
   startWeight: number;
   loaded: boolean;
   unit: string;
+  /** "per arm" and the like, for exercises done one side at a time. */
+  repsUnit: string;
   dumbbells: number[];
   /** The set bar, given the action pill to place at the current set. */
   bar: (pill: ReactNode) => ReactNode;
@@ -278,7 +283,7 @@ function RepEntry({
   return (
     <Dock>
       <div style={{ display: 'grid', gridTemplateColumns: loaded ? '1fr 1fr' : '1fr', gap: 12 }}>
-        <Stepper label="Reps" value={reps} onChange={setReps} max={200} compact />
+        <Stepper label="Reps" unit={repsUnit || undefined} value={reps} onChange={setReps} max={200} compact />
         {loaded && <Stepper label="Weight" unit={unit} value={weight} onChange={setWeight} stepFn={dumbbellStep(dumbbells)} max={500} compact />}
       </div>
       {bar(

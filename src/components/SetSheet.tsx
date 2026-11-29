@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { getExercise, requiresDumbbell, weightUnit } from '../data/exercises';
+import { getExercise, requiresDumbbell, sideUnit, weightUnit } from '../data/exercises';
 import type { SetPatch } from '../lib/session';
 import type { LoggedSet } from '../lib/types';
 import { Stepper, dumbbellStep } from './Stepper';
@@ -88,9 +88,9 @@ export function SetSheet({ set, dumbbells, onSave, onClose }: Props) {
         )}
       </div>
       {timed ? (
-        <Stepper label="Seconds held" value={seconds} onChange={setSeconds} step={1} max={600} />
+        <Stepper label="Seconds held" unit={sideUnit(ex) || undefined} value={seconds} onChange={setSeconds} step={1} max={600} />
       ) : (
-        <Stepper label="Reps" value={reps} onChange={setReps} max={200} />
+        <Stepper label="Reps" unit={sideUnit(ex) || undefined} value={reps} onChange={setReps} max={200} />
       )}
       {requiresDumbbell(ex) && (
         <Stepper label="Weight" unit={weightUnit(ex)} value={weight} onChange={setWeight} stepFn={dumbbellStep(dumbbells)} max={500} />

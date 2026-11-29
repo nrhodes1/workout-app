@@ -1,4 +1,4 @@
-import type { Equipment, Exercise } from '../lib/types';
+import type { Equipment, Exercise, Side } from '../lib/types';
 
 const DB: Equipment[] = ['dumbbell'];
 const BAR: Equipment[] = ['pullup-bar'];
@@ -27,6 +27,29 @@ const SINGLE_DUMBBELL = new Set([
   'db-single-leg-rdl',
   'single-leg-calf-raise',
 ]);
+
+/** Exercises done one side at a time: the reps (or time) count for each arm, leg or side, so a set is done twice. */
+const PER_SIDE: Record<string, Side> = {
+  'db-leaning-lateral-raise': 'arm',
+  'db-kickback': 'arm',
+  'db-bench-row': 'arm',
+  'db-one-arm-row': 'arm',
+  'db-concentration-curl': 'arm',
+  'db-step-up': 'leg',
+  'db-bulgarian-split-squat': 'leg',
+  'db-reverse-lunge': 'leg',
+  'db-walking-lunge': 'leg',
+  'db-split-squat': 'leg',
+  'db-lateral-lunge': 'leg',
+  'db-single-leg-rdl': 'leg',
+  'single-leg-glute-bridge': 'leg',
+  'single-leg-calf-raise': 'leg',
+  'db-cossack-squat': 'side',
+  'side-plank': 'side',
+  'dead-bug': 'side',
+  'db-woodchop': 'side',
+  'bird-dog': 'side',
+};
 
 interface Opts {
   secondary?: string[];
@@ -60,6 +83,7 @@ function ex(
     substitutes: o.subs ?? [],
     startLb: equipment.includes('dumbbell') ? (o.startLb ?? 20) : undefined,
     dumbbells: equipment.includes('dumbbell') ? (SINGLE_DUMBBELL.has(id) ? 1 : 2) : undefined,
+    perSide: PER_SIDE[id],
   };
 }
 
@@ -187,7 +211,18 @@ export function dumbbellCount(e: Exercise): number {
   return requiresDumbbell(e) ? (e.dumbbells ?? 2) : 0;
 }
 
-/** What the weight number means: each dumbbell of a pair, or the one dumbbell. */
+/** What the weight number means: each dumbbell of a pair, the one dumbbell held in both hands, or the dumbbell in the working hand. */
 export function weightUnit(e: Exercise): string {
-  return dumbbellCount(e) === 1 ? 'lb total' : 'lb each';
+  if (dumbbellCount(e) === 2) return 'lb each';
+  return e.perSide ? 'lb' : 'lb total';
+}
+
+/** "per arm", "per leg" or "per side" for exercises done one side at a time; empty otherwise. */
+export function sideUnit(e: Exercise): string {
+  return e.perSide ? `per ${e.perSide}` : '';
+}
+
+/** How many times a logged set is performed: twice for one-side-at-a-time exercises (once each side). */
+export function sidesPerSet(e: Exercise): number {
+  return e.perSide ? 2 : 1;
 }

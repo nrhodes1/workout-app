@@ -35,7 +35,11 @@ export interface Exercise {
   startLb?: number;
   /** Dumbbells in use at once: 2 (one per hand, weight is "each") or 1 (weight is the total). Dumbbell exercises only. */
   dumbbells?: 1 | 2;
+  /** Done one side at a time: the logged reps (or seconds) count for each arm, leg or side. */
+  perSide?: Side;
 }
+
+export type Side = 'arm' | 'leg' | 'side';
 
 export interface PlannedExercise {
   exerciseId: string;

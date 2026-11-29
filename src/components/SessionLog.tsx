@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getExercise, requiresDumbbell, weightUnit } from '../data/exercises';
+import { getExercise, requiresDumbbell, sideUnit, weightUnit } from '../data/exercises';
 import { setsFor, type SetPatch } from '../lib/session';
 import type { LoggedSet, PlannedExercise, Session } from '../lib/types';
 import { SetSheet } from './SetSheet';
@@ -26,6 +26,7 @@ export function SetRow({ set, planned, onClick }: { set: LoggedSet; planned: Pla
         {actual}
         {unit}
         {timed ? '' : ' reps'}
+        {sideUnit(ex) ? ` ${sideUnit(ex)}` : ''}
         {requiresDumbbell(ex) ? ` × ${set.weightLb} ${weightUnit(ex)}` : ''}
         {set.edited && <span className="edited">edited</span>}
       </span>

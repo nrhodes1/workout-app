@@ -1,4 +1,4 @@
-import { dumbbellCount, getExercise } from '../data/exercises';
+import { dumbbellCount, getExercise, sidesPerSet } from '../data/exercises';
 import { isAvailable } from './builder';
 import { buildSchedule, planFor, pointerAfter, settingsFor, todayIsOpenSlot, todayType } from './planner';
 import { suggest } from './progression';
@@ -247,13 +247,15 @@ const BODY_SHARE: Record<string, number> = {
 /**
  * Weight moved in one set. Dumbbell work counts every dumbbell in use (a pair is twice the number on the stepper);
  * bodyweight work counts the share of body weight it lifts, once a body weight is set. Held exercises count nothing.
+ * One-side-at-a-time exercises log reps per side, so their reps count twice (one arm row: 10 reps at 35 lb is 700 lb).
  */
 export function setVolume(s: LoggedSet, bodyWeightLb = 0): number {
   if (s.reps === undefined) return 0;
   const ex = getExercise(s.exerciseId);
+  const reps = s.reps * sidesPerSet(ex);
   const count = dumbbellCount(ex);
-  if (count > 0) return s.weightLb * count * s.reps;
-  return Math.round(bodyWeightLb * (BODY_SHARE[ex.pattern] ?? 0) * s.reps);
+  if (count > 0) return s.weightLb * count * reps;
+  return Math.round(bodyWeightLb * (BODY_SHARE[ex.pattern] ?? 0) * reps);
 }
 
 export function sessionVolume(session: Session, bodyWeightLb = 0): number {
