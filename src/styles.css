@@ -357,9 +357,6 @@ p { margin: 0; }
 .mm-figs figure { margin: 0; text-align: center; }
 .mm-figs svg { display: block; width: 100%; height: auto; max-height: 300px; }
 .mm-figs figcaption { margin-top: 2px; color: var(--muted); font-size: 0.82rem; }
-.mm-legend { display: flex; gap: 16px; justify-content: center; margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
-.mm-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 55%, var(--paper)); }
-.mm-dot.secondary { opacity: 0.45; }
 .mm-card + .section { margin-top: 22px; }
 .mm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .mm-chip { border: 1.5px solid var(--accent); border-radius: 4px; padding: 3px 10px; color: var(--accent); font-size: 0.85rem; }

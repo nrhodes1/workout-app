@@ -323,11 +323,11 @@ function PlannedView({
         </div>
       </header>
 
-      <MuscleMap exerciseIds={plan.exercises.map((p) => p.exerciseId)} />
-
       <button className="btn accent" onClick={onStart}>
         Start workout
       </button>
+
+      <MuscleMap exerciseIds={plan.exercises.map((p) => p.exerciseId)} />
 
       <EquipmentPanel plan={plan} settings={settings} gear={gear} onToggle={onGear} onReset={onResetGear} />
 
