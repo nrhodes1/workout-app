@@ -94,7 +94,7 @@ export function Calendar() {
             return (
               <button
                 key={date}
-                className={`day-row${d.status === 'rest' ? ' rest' : ''}${selected === date ? ' selected' : ''}`}
+                className={`day-row s-${d.status}${d.status === 'rest' ? ' rest' : ''}${selected === date ? ' selected' : ''}`}
                 aria-current={date === today ? 'date' : undefined}
                 onClick={() => setSelected(date)}
               >
