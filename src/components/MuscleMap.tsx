@@ -29,16 +29,6 @@ export function MuscleMap({ exerciseIds }: { exerciseIds: string[] }) {
           {side(false)}
           {side(true)}
         </div>
-        <div className="mm-legend" aria-hidden="true">
-          <span>
-            <i className="mm-dot" />
-            Primary
-          </span>
-          <span>
-            <i className="mm-dot secondary" />
-            Secondary
-          </span>
-        </div>
       </div>
       <div className="section">
         <span className="eyebrow">Muscles worked</span>
