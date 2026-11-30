@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { AccountSection } from '../cloud/AccountSection';
+import { CalendarSettings } from '../calendar/CalendarSettings';
 import { ReminderSettings } from '../notify/ReminderSettings';
 import { Stepper } from '../components/Stepper';
 import { useInstall } from '../components/useInstall';
@@ -191,6 +192,8 @@ export function Setup() {
       </section>
 
       <ReminderSettings />
+
+      <CalendarSettings />
 
       <section className="section">
         <span className="eyebrow">Data</span>

@@ -32,3 +32,7 @@ Optional. See [SETUP.md](SETUP.md) to connect a free Supabase project (about 10 
 ## Reminders
 
 Optional push reminders (evening before, morning of). Setup is step 7 of [SETUP.md](SETUP.md). The scheduling rules live in `supabase/functions/_shared/reminders.ts` and are covered by `src/notify/*.test.ts`.
+
+## Calendar subscription
+
+Optional: the workouts as a calendar to subscribe to in Google Calendar, Apple Calendar or Outlook (planned ones for the next eight weeks, finished ones for the last year). Setup is step 8 of [SETUP.md](SETUP.md). The app builds the events (`src/calendar/feed.ts`) and uploads them while the feed is on; the `calendar` function serves them as an `.ics` file using `supabase/functions/_shared/ical.ts`. Both are covered by `src/calendar/feed.test.ts`.

@@ -129,3 +129,31 @@ export async function sendTestPush(): Promise<TestResult> {
   const reply = (data ?? {}) as Partial<TestResult>;
   return { sent: Number(reply.sent ?? 0), devices: Number(reply.devices ?? 0), failed: reply.failed ?? [] };
 }
+
+// ---- Calendar feed --------------------------------------------------------------------------------------
+
+/** The feed's secret token, or null when the user hasn't turned the feed on. */
+export async function getCalendarToken(userId: string): Promise<string | null> {
+  const { data, error } = await (await getClient()).from('calendar_feeds').select('token').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data?.token ?? null;
+}
+
+/** Turns the feed on (or keeps it on) with this token and these events. */
+export async function saveCalendarFeed(userId: string, token: string, events: unknown[]): Promise<void> {
+  const { error } = await (await getClient())
+    .from('calendar_feeds')
+    .upsert({ user_id: userId, token, events, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+/** Turns the feed off: the old link stops working. */
+export async function deleteCalendarFeed(userId: string): Promise<void> {
+  const { error } = await (await getClient()).from('calendar_feeds').delete().eq('user_id', userId);
+  if (error) throw error;
+}
+
+/** The https address of the feed; calendar apps take it as webcal:// to subscribe. */
+export function calendarFeedUrl(token: string): string {
+  return `${PROJECT_URL}/functions/v1/calendar?token=${token}`;
+}

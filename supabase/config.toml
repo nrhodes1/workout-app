@@ -6,3 +6,8 @@ project_id = "home-strength-planner"
 # The function checks credentials itself: the schedule must send the x-cron-secret header, and the test button
 # must send a valid signed-in user's token. Anything else gets a 401.
 verify_jwt = false
+
+[functions.calendar]
+# Calendar apps fetch the feed without signing in, so there is no token for the gateway to check.
+# The function looks the feed up by the secret token in its link and answers 404 for anything else.
+verify_jwt = false

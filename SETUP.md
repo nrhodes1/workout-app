@@ -122,6 +122,43 @@ If **Send a test** fails, the message ends with an HTTP number that says why:
 If the test works but real reminders do not: the schedule is missing or its `x-cron-secret` does not match (see the checks in step d).
 If you switch accounts on one phone, switch reminders off and on again after signing in.
 
+## 8. Optional: workouts in Google Calendar
+
+Puts your workouts in Google Calendar (or Apple Calendar, Outlook) as a calendar you subscribe to: each planned workout for
+the next eight weeks, with its exercises, and each finished one, with what you logged. They are all-day events, so they
+never block time. It needs cloud backup (steps 1 to 5) and one small function; reminders are not needed.
+
+**a. Add the table.** In Supabase **SQL Editor**, run [`supabase/calendar.sql`](supabase/calendar.sql).
+
+**b. Deploy the function.** In this folder (skip the first two lines if you already did them for reminders):
+
+```
+npx supabase login
+npx supabase link --project-ref YOUR-PROJECT-ID
+npx supabase functions deploy calendar
+```
+
+`supabase/config.toml` already tells Supabase not to require a sign-in token for it: calendar apps can't sign in.
+The secret, random part of the link is what keeps it private.
+
+**c. Turn it on.** In the app: Profile tab > **Calendar** > switch **Workout calendar** on, then tap
+**Add to Google Calendar** and confirm **Add** on the Google page. (On a phone, if Google opens its app instead
+and doesn't offer to add it, use the same button on a computer; a calendar added there shows up on your phone too.)
+For Apple Calendar or Outlook, tap **Copy link** and add it as a subscribed calendar.
+
+How it works: whenever your plan or history changes, the app uploads the calendar's events to your project, and the
+`calendar` function serves them at the link. Google checks a subscribed calendar every few hours, so a change in the app
+can take a while to appear there; you can't make Google check sooner. The upcoming eight weeks are as of the last time
+you opened the app.
+
+If something goes wrong:
+
+- **The switch shows an error mentioning `calendar_feeds`**: step a was skipped. Run `supabase/calendar.sql`.
+- **Google says it couldn't add the calendar, or it stays empty**: the function is not deployed (step b). To check,
+  open the copied link in a browser: it should download `workouts.ics`. "Calendar not found" means the link was turned
+  off or replaced; "requested function was not found" means the function isn't deployed.
+- **You shared the link by mistake**: tap **make a new link**. The old one stops working; add the calendar again with the new one.
+
 ## Good to know
 
 - **Forgot your password?** The app has no email-based reset (reset links open in Safari, which is a

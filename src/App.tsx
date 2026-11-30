@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ConflictSheet } from './cloud/AccountSection';
+import { CalendarFeedProvider } from './calendar/CalendarFeedProvider';
 import { CloudProvider } from './cloud/CloudProvider';
 import { NotifyProvider } from './notify/NotifyProvider';
 import { Calendar } from './screens/Calendar';
@@ -61,9 +62,11 @@ export default function App() {
     <StoreProvider>
       <CloudProvider>
         <NotifyProvider>
-          <HashRouter>
-            <Shell />
-          </HashRouter>
+          <CalendarFeedProvider>
+            <HashRouter>
+              <Shell />
+            </HashRouter>
+          </CalendarFeedProvider>
         </NotifyProvider>
       </CloudProvider>
     </StoreProvider>
